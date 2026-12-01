@@ -3,7 +3,7 @@
  * 数据来源：https://github.com/czgreat/aramhex-data （CC BY-NC 4.0，非官方统计）
  * 用法：双击「更新数据.bat」，或命令行 node scripts/update-data.js
  *
- * 流程：下载仓库压缩包 → 解压 → 读取最新版本 JSON → 生成 data/data.js
+ * 流程：下载仓库压缩包 → 解压 → 读取最新版本 JSON → 生成 data/data.js 和 data/announcements.js
  * 说明：压缩包/解压结果会缓存 3 天，重复运行不会反复下载。
  */
 "use strict";
@@ -33,6 +33,20 @@ function readJson(file) {
   return JSON.parse(fs.readFileSync(file, "utf8"));
 }
 
+function readWindowVar(file, varName) {
+  try {
+    if (!fs.existsSync(file)) return null;
+    const text = fs.readFileSync(file, "utf8");
+    const at = text.indexOf(varName + "=");
+    if (at < 0) return null;
+    const start = at + varName.length + 1;
+    const end = text.lastIndexOf(";");
+    return JSON.parse(text.slice(start, end).trim());
+  } catch (_) {
+    return null;
+  }
+}
+
 function findRepoDir() {
   if (!fs.existsSync(REPO)) return null;
   for (const name of fs.readdirSync(REPO)) {
@@ -51,6 +65,7 @@ function isFresh(file) {
 }
 
 function download() {
+  fs.mkdirSync(CACHE, { recursive: true });
   if (fs.existsSync(ZIP) && isFresh(ZIP)) {
     log("[1/4] 使用 3 天内的本地压缩包（如需强制更新，删掉 _hd_update\\aramhex-data.zip 再运行）");
     return;
@@ -181,6 +196,95 @@ function tierOf(rank, total) {
     })
     .sort((x, y) => x.r - y.r);
 
+  function countText(v) {
+    const n = Number(v) || 0;
+    return n >= 10000 ? (n / 10000).toFixed(1) + " 万" : n.toLocaleString("zh-CN");
+  }
+
+  function heroLabel(h) {
+    return h && (h.s || h.n) ? (h.s || h.n) : "";
+  }
+
+  function augmentLabel(v) {
+    if (Array.isArray(v)) return v[0] || "";
+    if (v && typeof v === "object") return v.n || v.name || "";
+    return "";
+  }
+
+  function latestDataCommit() {
+    try {
+      const args = ["-sS", "-L", "--max-time", "15", "-H", "User-Agent: HexHelper"];
+      if (IS_WIN) args.push("--ssl-no-revoke");
+      args.push("https://api.github.com/repos/czgreat/aramhex-data/commits?per_page=1");
+      const raw = execFileSync(CURL, args, { encoding: "utf8" });
+      const list = JSON.parse(raw);
+      const c = Array.isArray(list) ? list[0] : list;
+      if (!c) return null;
+      return {
+        message: String((c.commit && c.commit.message) || "").trim(),
+        sha: c.sha || "",
+        date: (c.commit && c.commit.committer && c.commit.committer.date) || "",
+        url: c.html_url || "https://github.com/czgreat/aramhex-data/commits/main",
+      };
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function writeAnnouncements(previous, payload) {
+    const annPath = path.join(ROOT, "data", "announcements.js");
+    const old = readWindowVar(annPath, "window.HD_ANNOUNCEMENTS") || {};
+    const commit = latestDataCommit();
+    const now = new Date().toISOString();
+    const oldHeroes = new Map((previous && previous.heroes || []).map((h) => [String(h.i), heroLabel(h)]));
+    const newHeroes = new Map(payload.heroes.map((h) => [String(h.i), heroLabel(h)]));
+    const oldAugs = new Map(Object.entries(previous && previous.augs || {}).map(([id, v]) => [String(id), augmentLabel(v)]));
+    const newAugs = new Map(Object.entries(payload.augs).map(([id, v]) => [String(id), augmentLabel(v)]));
+    const diff = (a, b) => [...a.keys()].filter((id) => !b.has(id)).map((id) => a.get(id)).filter(Boolean);
+
+    const changes = previous ? {
+      addedHeroes: diff(newHeroes, oldHeroes).slice(0, 8),
+      removedHeroes: diff(oldHeroes, newHeroes).slice(0, 8),
+      addedAugs: diff(newAugs, oldAugs).slice(0, 8),
+      removedAugs: diff(oldAugs, newAugs).slice(0, 8),
+      addedHeroCount: diff(newHeroes, oldHeroes).length,
+      removedHeroCount: diff(oldHeroes, newHeroes).length,
+      addedAugCount: diff(newAugs, oldAugs).length,
+      removedAugCount: diff(oldAugs, newAugs).length,
+    } : { addedHeroes: [], removedHeroes: [], addedAugs: [], removedAugs: [], addedHeroCount: 0, removedHeroCount: 0, addedAugCount: 0, removedAugCount: 0 };
+
+    const entry = {
+      kind: "data",
+      id: payload.patch + "@" + (payload.updated || now),
+      patch: payload.patch,
+      date: payload.updated || (commit && commit.date) || now,
+      generatedAt: now,
+      title: "数据更新：" + payload.patch,
+      summary: "样本 " + countText(payload.matches) + " 局 · " + payload.heroes.length + " 名英雄 · " + Object.keys(payload.augs).length + " 个海克斯",
+      stats: { matches: payload.matches || 0, heroes: payload.heroes.length, augs: Object.keys(payload.augs).length },
+      changes,
+      note: commit ? commit.message.slice(0, 700) : "",
+      source: "aramhex-data",
+      sourceUrl: (commit && commit.url) || "https://github.com/czgreat/aramhex-data/commits/main",
+    };
+
+    const entries = (Array.isArray(old.entries) ? old.entries : [])
+      .filter((e) => !(e && e.kind === "data" && e.patch === payload.patch))
+      .slice(0, 11);
+    entries.unshift(entry);
+
+    const balance = Array.isArray(old.balance) ? old.balance : [];
+    const out = { v: 1, generatedAt: now, entries, balance };
+    fs.mkdirSync(path.dirname(annPath), { recursive: true });
+    fs.writeFileSync(
+      annPath,
+      "/* 自动生成，请勿手改。更新公告；数据来源 aramhex-data（CC BY-NC 4.0） */\n" +
+        "window.HD_ANNOUNCEMENTS=" + JSON.stringify(out) + ";\n",
+      "utf8"
+    );
+    log("[公告] 已生成 data/announcements.js：" + entry.title);
+  }
+
   const payload = {
     v: 1,
     patch: latest.patch,
@@ -193,6 +297,7 @@ function tierOf(rank, total) {
     spells,
   };
 
+  const previousData = readWindowVar(OUT, "window.HD_DATA");
   log("[4/4] 写入 data/data.js ...");
   const json = JSON.stringify(payload);
   fs.writeFileSync(
@@ -202,6 +307,11 @@ function tierOf(rank, total) {
       "window.HD_DATA=" + json + ";\n",
     "utf8"
   );
+  try {
+    writeAnnouncements(previousData, payload);
+  } catch (e) {
+    log("[公告] 生成失败（不影响数据）：" + e.message);
+  }
 
   // 生成成功后删除解压目录（保留压缩包，3 天内再运行可复用）
   try { fs.rmSync(REPO, { recursive: true, force: true }); } catch (_) {}
@@ -275,5 +385,5 @@ function tierOf(rank, total) {
     log("[自检] 运行失败：" + e.message);
   }
   log("");
-  log("刷新「HexHelper.html」即可看到新数据。");
+  log("刷新「HexHelper.html」即可看到新数据和更新公告。");
 })();

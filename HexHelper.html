@@ -43,6 +43,30 @@
   .home-count{font-size:11px;color:var(--mut2)}
   .home-roles{margin:2px 0 18px}
   .home-tabs{margin:0 0 10px}
+  .update-list{display:grid;gap:12px;margin-top:14px}
+  .update-card{background:var(--tile);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+  .update-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+  .update-kicker{font-size:10.5px;color:#d9a441;letter-spacing:.5px}
+  .update-title{font-size:17px;font-weight:650;margin-top:3px}
+  .update-date{font-size:11px;color:var(--mut2);white-space:nowrap;padding-top:2px}
+  .update-summary{font-size:12px;color:var(--mut);margin-top:8px}
+  .update-changes{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+  .update-change{font-size:10.5px;line-height:1.5;color:var(--mut);border:1px solid var(--line);border-radius:999px;padding:2px 8px}
+  .update-change.add{color:#8fd6ad;border-color:rgba(143,214,173,.28);background:rgba(143,214,173,.06)}
+  .update-change.remove{color:#e9a0a0;border-color:rgba(233,160,160,.28);background:rgba(233,160,160,.06)}
+  .update-note{font-size:11.5px;line-height:1.7;color:var(--mut2);margin-top:10px;padding-left:9px;border-left:2px solid rgba(217,164,65,.35);white-space:pre-wrap}
+  .update-source{display:inline-block;margin-top:10px;font-size:10.5px;color:var(--mut2)}
+  .update-balance{margin-top:12px;padding-top:10px;border-top:1px solid rgba(255,255,255,.08);display:grid;gap:6px}
+  .update-balance-head{font-size:10.5px;color:var(--mut2);letter-spacing:.3px}
+  .balance-row{display:flex;align-items:flex-start;gap:7px;font-size:11.5px;line-height:1.6}
+  .balance-tag{flex:none;font-size:10px;border:1px solid;border-radius:4px;padding:0 5px;line-height:1.7}
+  .balance-tag.nerf{color:#ffa3a3;border-color:rgba(255,163,163,.35);background:rgba(255,163,163,.06)}
+  .balance-tag.buff{color:#8fd6ad;border-color:rgba(143,214,173,.35);background:rgba(143,214,173,.06)}
+  .balance-tag.adjust{color:#f5d76e;border-color:rgba(245,215,110,.32);background:rgba(245,215,110,.05)}
+  .balance-name{color:var(--fg2);font-weight:600;flex:none}
+  .balance-detail{color:var(--mut2)}
+  .update-empty{font-size:11.5px;line-height:1.7;color:var(--mut2);border:1px dashed var(--line);border-radius:10px;padding:14px 16px}
+  .balance-empty{font-size:11.5px;color:var(--mut2);line-height:1.6;padding:4px 0}
   .home-hero .rd{width:5px;height:5px;border-radius:50%;flex:none}
   .aug-chip .hn{max-width:130px}
   .tier-row{display:grid;grid-template-columns:54px minmax(0,1fr);gap:14px;padding:14px 0;border-top:1px solid rgba(255,255,255,.1)}
@@ -518,6 +542,7 @@
   <div id="homeRarities" class="seg pills mini home-roles" hidden></div>
   <div id="homeTiers"></div>
   <div id="homeAugTiers" hidden></div>
+  <div id="homeUpdates" hidden></div>
 </section>
 
 <main class="wrap" id="guideView" hidden>
@@ -691,6 +716,7 @@
 <script src="data/boots.js"></script>
 <script src="data/destiny.js"></script>
 <script src="data/data.js"></script>
+<script src="data/announcements.js"></script>
 <script>
 "use strict";
 const RARITY_CN = { prismatic: "棱彩", gold: "黄金", silver: "白银" };
@@ -762,6 +788,7 @@ const GLOBAL_AUGS = (() => {
 })();
 
 const state = { view: "home", homeTab: "heroes", homeRole: "all", homeRarity: "all", heroId: SOURCE.heroes[0].id, sort: "score", weight: 0.6, delta: true, rarity: "all", shrink: true, bigSample: false, nameQuery: "", searchOpen: false, searchHl: 0, builds: {}, augScope: "build", risk: "balanced" };
+const ANNOUNCEMENTS = (typeof window !== "undefined" && window.HD_ANNOUNCEMENTS) ? window.HD_ANNOUNCEMENTS : { entries: [], balance: [] };
 const $ = s => document.querySelector(s);
 const nf = v => Number(v).toLocaleString("zh-CN");
 const fmt = v => (v >= 10000 ? (v / 10000).toFixed(1) + " 万" : nf(v));
@@ -1466,6 +1493,7 @@ const HOME_ROLES = [
 const HOME_TABS = [
   { key: "heroes", label: "英雄梯度" },
   { key: "augments", label: "海克斯梯度" },
+  { key: "updates", label: "更新公告" },
 ];
 const HOME_RARITIES = [
   { key: "all", label: "全部" },
@@ -1530,16 +1558,70 @@ function renderHomeAugTiers(){
   ).join("");
 }
 
+function escapeText(s){
+  return String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+
+function updateDate(v){
+  const d = new Date(v || 0);
+  if (Number.isNaN(d.getTime())) return String(v || "—");
+  return d.toLocaleDateString("zh-CN", { year: "numeric", month: "2-digit", day: "2-digit" });
+}
+
+function renderHomeUpdates(){
+  const box = $("#homeUpdates");
+  const entries = (Array.isArray(ANNOUNCEMENTS.entries) ? ANNOUNCEMENTS.entries : [])
+    .slice()
+    .sort((a, b) => new Date(b.date || 0) - new Date(a.date || 0));
+  $("#homeCount").textContent = entries.length ? entries.length + " 期更新记录" : "暂无更新记录";
+  if (!entries.length){
+    box.innerHTML = '<div class="update-empty">还没有更新公告。运行「更新数据.bat」后会自动生成一期数据更新记录。</div>';
+    return;
+  }
+  const balances = Array.isArray(ANNOUNCEMENTS.balance) ? ANNOUNCEMENTS.balance : [];
+  box.innerHTML = entries.map((e) => {
+    const ch = e.changes || {};
+    const chips = [];
+    if (ch.addedHeroCount) chips.push('<span class="update-change add">新增英雄 ' + ch.addedHeroCount + '</span>');
+    if (ch.removedHeroCount) chips.push('<span class="update-change remove">移除英雄 ' + ch.removedHeroCount + '</span>');
+    if (ch.addedAugCount) chips.push('<span class="update-change add">新增海克斯 ' + ch.addedAugCount + '</span>');
+    if (ch.removedAugCount) chips.push('<span class="update-change remove">移除海克斯 ' + ch.removedAugCount + '</span>');
+    const bal = balances.filter((b) => String(b.patch) === String(e.patch));
+    const balHtml = bal.length
+      ? '<div class="update-balance"><div class="update-balance-head">平衡改动</div>' + bal.map((b) => {
+          const kind = b.change === "buff" ? "buff" : b.change === "nerf" ? "nerf" : "adjust";
+          const label = kind === "buff" ? "增强" : kind === "nerf" ? "削弱" : "调整";
+          return '<div class="balance-row"><span class="balance-tag ' + kind + '">' + label + '</span>' +
+            '<span class="balance-name">' + escapeText(b.name) + '</span>' +
+            '<span class="balance-detail">' + escapeText(b.detail) + '</span></div>';
+        }).join("") + '</div>'
+      : '<div class="update-balance"><div class="update-balance-head">平衡改动</div><div class="balance-empty">本期暂无已录入的官方平衡改动，可查看数据源说明。</div></div>';
+    return '<article class="update-card">' +
+      '<div class="update-head"><div><div class="update-kicker">数据更新</div><div class="update-title">' + escapeText(e.title || ("数据更新：" + e.patch)) + '</div></div>' +
+      '<time class="update-date">' + updateDate(e.date) + '</time></div>' +
+      '<div class="update-summary">' + escapeText(e.summary || "") + '</div>' +
+      (chips.length ? '<div class="update-changes">' + chips.join("") + '</div>' : "") +
+      (e.note ? '<div class="update-note">' + escapeText(e.note) + '</div>' : "") +
+      balHtml +
+      (e.sourceUrl ? '<a class="update-source" href="' + escapeText(e.sourceUrl) + '" target="_blank" rel="noopener">来源：' + escapeText(e.source || "数据源") + '</a>' : "") +
+      '</article>';
+  }).join("");
+}
+
 function renderHome(){
+  const updates = state.homeTab === "updates";
   const aug = state.homeTab === "augments";
-  $("#homeTitle").textContent = aug ? "海克斯梯度" : "英雄梯度";
-  $("#homeSub").textContent = aug ? "全局数据 · 按胜率/选取综合排序，悬停看效果" : "当前版本 · 按综合表现分档，点击英雄进入攻略";
-  $("#homeRoles").hidden = aug;
+  $("#homeTitle").textContent = updates ? "更新公告" : aug ? "海克斯梯度" : "英雄梯度";
+  $("#homeSub").textContent = updates ? "数据更新记录与已录入的平衡改动" : aug ? "全局数据 · 按胜率/选取综合排序，悬停看效果" : "当前版本 · 按综合表现分档，点击英雄进入攻略";
+  $("#homeRoles").hidden = aug || updates;
   $("#homeRarities").hidden = !aug;
-  $("#homeTiers").hidden = aug;
+  $("#homeTiers").hidden = aug || updates;
   $("#homeAugTiers").hidden = !aug;
+  $("#homeUpdates").hidden = !updates;
   renderHomeTabs();
-  if (aug) renderHomeAugTiers(); else renderHomeHeroTiers();
+  if (updates) renderHomeUpdates();
+  else if (aug) renderHomeAugTiers();
+  else renderHomeHeroTiers();
   syncSegThumbs();
 }
 
@@ -1811,7 +1893,7 @@ window.addEventListener("hashchange", () => {
   // 分享/测试用：?q=ys 预填搜索，?pick=gsbq,dtmf 预填三选一
   const qParam = new URLSearchParams(location.search).get("q");
   const sp = new URLSearchParams(location.search);
-  if (sp.get("tab") === "augments" || sp.get("tab") === "heroes") state.homeTab = sp.get("tab");
+  if (sp.get("tab") === "augments" || sp.get("tab") === "heroes" || sp.get("tab") === "updates") state.homeTab = sp.get("tab");
   if (["all","棱彩","黄金","白银"].includes(sp.get("rarity"))) state.rarity = sp.get("rarity");
   if (["score","wr","pick"].includes(sp.get("sort"))) state.sort = sp.get("sort");
   const wParam = Number(sp.get("w"));

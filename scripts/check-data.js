@@ -52,6 +52,8 @@ try {
   try { bootsData = readJs(path.join(ROOT, "data", "boots.js"), "HD_BOOTS"); } catch (_) { warn("data/boots.js 不存在或无法解析，鞋子对比会回退到单双"); }
   let destinyData = null;
   try { destinyData = readJs(path.join(ROOT, "data", "destiny.js"), "HD_DESTINY"); } catch (_) { warn("data/destiny.js 不存在或无法解析，命运之武器会隐藏"); }
+  let announcements = null;
+  try { announcements = readJs(path.join(ROOT, "data", "announcements.js"), "HD_ANNOUNCEMENTS"); } catch (_) { warn("data/announcements.js 不存在或无法解析，更新公告页会为空"); }
 
   const heroIds = data.heroes.map((h) => String(h.i));
   log("[自检] 英雄 " + heroIds.length + "，海克斯 " + Object.keys(data.augs).length + "，流派 " + Object.values(builds).reduce((n, l) => n + l.length, 0));
@@ -121,6 +123,14 @@ try {
     log("[自检] 命运之武器英雄 " + destHeroes + " 个，定位 " + destRoles + " 组");
     if (destHeroes < heroIds.length * 0.9) warn("命运之武器英雄覆盖不足");
     if (destRoles < 5) warn("命运之武器定位覆盖不足");
+  }
+
+  if (announcements) {
+    const annEntries = Array.isArray(announcements.entries) ? announcements.entries : [];
+    const annBalance = Array.isArray(announcements.balance) ? announcements.balance : [];
+    log("[自检] 更新公告 " + annEntries.length + " 期，平衡改动 " + annBalance.length + " 条");
+    if (!annEntries.length) warn("更新公告没有任何数据更新记录");
+    else if (data.patch && annEntries[0].patch && String(annEntries[0].patch) !== String(data.patch)) warn("更新公告最新期 " + annEntries[0].patch + " 与数据版本 " + data.patch + " 不一致");
   }
 
   if (!problems && !warns) log("[自检] 全部通过");
