@@ -89,12 +89,19 @@
   .band-title{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;min-width:0}
   .band-zh{font-style:normal;font-size:12.5px;font-weight:600;color:#f5d76e}
   .band-line{font-size:11px;line-height:1.55;color:var(--mut);margin-top:3px}
-  .special-item{display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid rgba(255,255,255,.12)}
-  .special-item:first-child{border-top:0;padding-top:0}
+  .special-block{padding:8px 0;border-top:1px solid rgba(255,255,255,.12)}
+  .special-block:first-child{border-top:0;padding-top:0}
+  .special-aug{display:flex;align-items:center;gap:6px;font-size:10.5px;color:var(--mut)}
+  .special-aug img{width:20px;height:20px;border-radius:5px;border:1px solid var(--line);object-fit:cover;flex:none}
+  .special-tag{font-size:9px;color:var(--mut2);border:1px solid var(--line);border-radius:4px;padding:0 4px;line-height:1.5;flex:none}
+  .special-item{display:flex;align-items:center;gap:7px;margin-top:5px;padding:0}
   .special-item img{width:28px;height:28px;border-radius:6px;border:1px solid var(--line);object-fit:cover;flex:none}
-  .special-meta{min-width:0}
   .special-name{font-size:12px;font-weight:600;color:var(--fg2)}
-  .special-src{font-size:10px;line-height:1.4;color:var(--mut2);margin-top:1px}
+  .special-req{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;margin-top:5px}
+  .special-req .req-label{font-size:10px;color:var(--mut2);flex:none}
+  .req-item{display:inline-flex;align-items:center;gap:3px;font-size:10px;color:var(--mut2)}
+  .req-item img{width:18px;height:18px;border-radius:4px;border:1px solid var(--line);object-fit:cover;flex:none}
+  .req-plus{font-size:9px;color:var(--mut2)}
   .side{min-width:0;position:sticky;top:74px;align-self:start;display:flex;flex-direction:column;gap:20px;max-height:calc(100vh - 84px);overflow-y:auto;padding-right:4px}
   .hcard{background:var(--tile);border:1px solid var(--line);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:7px}
   .hc-head{display:flex;align-items:center;gap:9px}
@@ -1331,19 +1338,29 @@ function renderBands(){
 }
 
 const SPECIAL_ITEMS = [
-  { id: "994403", name: "金铲铲", src: "海牛阿福的勇士", cond: "参与击杀达到要求" },
-  { id: "228002", name: "沃格勒特的巫师帽", src: "沃格勒特的巫师帽", cond: "持有灭世者的死亡之帽 + 中娅沙漏" },
-  { id: "223069", name: "虚空献祭", src: "艾卡西亚的陷落", cond: "持有日炎圣盾 + 璀璨回响后合成" },
-  { id: "226668", name: "终极九头蛇", src: "终极九头蛇", cond: "拥有贪欲九头蛇 + 亵渎九头蛇 + 巨型九头蛇" },
+  { id: "994403", name: "金铲铲", aug: "1154", augName: "海牛阿福的勇士", req: [], cond: "参与击杀达到要求" },
+  { id: "228002", name: "沃格勒特的巫师帽", aug: "1156", augName: "沃格勒特的巫师帽", req: ["3089", "3157"], cond: "" },
+  { id: "223069", name: "虚空献祭", aug: "1361", augName: "艾卡西亚的陷落", req: ["3068", "6664"], cond: "" },
+  { id: "226668", name: "终极九头蛇", aug: "2141", augName: "终极九头蛇", req: ["3074", "6698", "3748"], cond: "" },
 ];
 function renderSpecialItems(){
   const box = $("#specialItems");
   if (!box) return;
-  box.innerHTML = SPECIAL_ITEMS.map((it) =>
-    '<div class="special-item" title="来源：' + it.src + ' · ' + it.cond + '">' +
-    '<img src="icons/items/' + it.id + '.png" alt="" loading="lazy" onerror="this.remove()">' +
-    '<div class="special-meta"><div class="special-name">' + it.name + '</div><div class="special-src">' + it.src + ' · ' + it.cond + '</div></div></div>'
-  ).join("");
+  const itemName = (id) => (SOURCE.items && SOURCE.items[id]) || ("装备#" + id);
+  box.innerHTML = SPECIAL_ITEMS.map((it) => {
+    const reqText = it.req.length ? it.req.map(itemName).join(" + ") : it.cond;
+    const title = "海克斯：" + it.augName + " · " + (it.req.length ? "需要：" + reqText : reqText);
+    const req = it.req.length
+      ? '<span class="req-label">需要</span>' + it.req.map((id, i) =>
+          (i ? '<span class="req-plus">+</span>' : "") +
+          '<span class="req-item"><img src="icons/items/' + id + '.png" alt="" loading="lazy" onerror="this.remove()">' + itemName(id) + '</span>'
+        ).join("")
+      : '<span class="req-label">任务</span><span class="req-item">' + it.cond + '</span>';
+    return '<div class="special-block" title="' + title + '">' +
+      '<div class="special-aug"><img src="icons/augments/' + it.aug + '.png" alt="" loading="lazy" onerror="this.remove()"><span>海克斯 · ' + it.augName + '</span></div>' +
+      '<div class="special-item"><img src="icons/items/' + it.id + '.png" alt="" loading="lazy" onerror="this.remove()"><span class="special-name">' + it.name + '</span><span class="special-tag">奖励装备</span></div>' +
+      '<div class="special-req">' + req + '</div></div>';
+  }).join("");
 }
 
 function initRailAccordion(){
