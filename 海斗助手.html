@@ -393,7 +393,12 @@
   .about summary:before{content:"?";display:inline-grid;place-items:center;width:14px;height:14px;border:1px solid var(--line);border-radius:50%;font-size:9px;color:var(--mut);margin-right:6px}
   .about p{margin:8px 0 0;line-height:1.7}
   .about code{background:var(--tile);border-radius:3px;padding:0 4px;color:var(--fg2)}
-  .foot{max-width:1440px;margin:0 auto;padding:8px 20px 24px;font-size:11px;color:var(--mut2)}
+  .foot{max-width:1440px;margin:0 auto;padding:14px 20px 24px;font-size:10.5px;color:var(--mut2);line-height:1.7}
+  .foot-line{margin:0 0 3px}
+  .foot-line:last-child{margin-bottom:0}
+  .foot a{color:var(--mut);text-decoration:underline;text-underline-offset:2px}
+  .foot a:hover{color:var(--fg2)}
+  .foot-meta{margin-top:4px;color:var(--mut2);font-size:10px}
   @media (max-width:1200px){
     .wrap{grid-template-columns:320px minmax(0,1fr) 360px;gap:20px}
   }
@@ -452,7 +457,7 @@
   table{font-size:14px}
   thead th{font-size:11.5px}
   .about{font-size:13.5px}
-  .foot{font-size:13px}
+  .foot{font-size:11.5px}
   .tip{font-size:14px}
 </style>
 </head>
@@ -638,7 +643,12 @@
   </aside>
 </main>
 
-<footer class="foot" id="foot">本地页面 · 数据和图标已下载到本地，仅更新时联网</footer>
+<footer class="foot" id="foot">
+  <div class="foot-line">非官方、非商业粉丝项目，与 Riot Games、腾讯无关，未获官方认可或授权。</div>
+  <div class="foot-line">数据来源：<a href="https://github.com/czgreat/aramhex-data" target="_blank" rel="noopener">aramhex-data</a>（CC BY-NC 4.0）· <a href="https://arammeta.com/?ref=haidou-helper" target="_blank" rel="noopener">AramMeta</a>（提升 / 鞋子 / 命运）· <a href="https://haidou.zhishitft.cn" target="_blank" rel="noopener">海斗一图流</a>（出装）；图标来自 CommunityDragon / Data Dragon / 游戏资源，版权归 Riot Games。</div>
+  <div class="foot-line">仅供个人非商业参考，不保证数据准确；请勿商用或二次分发受版权保护的素材与数据。详见 <a href="THIRD_PARTY_NOTICES.md">第三方说明</a>。</div>
+  <div class="foot-meta" id="footMeta"></div>
+</footer>
 
 <script src="vendor/pinyin-pro.min.js"></script>
 <script src="augment-text.js"></script>
@@ -1758,10 +1768,10 @@ window.addEventListener("hashchange", () => {
   if (HAS_REAL){
     const when = SOURCE.updated ? " · " + SOURCE.updated.slice(0,10) : "";
     $("#dataChip").textContent = "版本 " + SOURCE.patch + when + (SOURCE.matches ? " · " + (SOURCE.matches/10000).toFixed(0) + " 万局" : "");
-    $("#foot").textContent = "数据 aramhex-data（CC BY-NC 4.0）· 快照 " + (SOURCE.updated||"?") + " · 图标 CommunityDragon / 游戏资源 / Data Dragon · 本地更新于 " + new Date().toLocaleString("zh-CN");
+    $("#footMeta").textContent = "数据快照 " + (SOURCE.updated ? SOURCE.updated.slice(0,10) : "?") + " · 本地更新于 " + new Date().toLocaleString("zh-CN");
   } else {
     $("#dataChip").textContent = "内置示例";
-    $("#foot").textContent = "未找到 data.js，当前为内置示例。运行「更新数据.bat」后刷新。";
+    $("#footMeta").textContent = "未找到 data.js，当前为内置示例；运行「更新数据.bat」后刷新。";
   }
   initSegSliders();
   initRailAccordion();
