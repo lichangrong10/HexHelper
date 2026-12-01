@@ -24,7 +24,7 @@ const SK_DIR = path.join(ICONS, "skills");
 const SLUG_FILE = path.join(ICONS, "augment-slugs.json");
 const SP_SPELLS = path.join(ICONS, "spells.json");
 const MANIFEST = path.join(ICONS, "manifest.json");
-const DATA_JS = path.join(ROOT, "data.js");
+const DATA_JS = path.join(ROOT, "data", "data.js");
 const ARAMGG_LIST = "https://aramgg.com/zh-CN/augments/";
 const HDB = "https://haidoubang.com";
 const CH_URL = (id) => "https://cdn.communitydragon.org/latest/champion/" + id + "/square";
@@ -196,7 +196,7 @@ async function fillFromHaidoubang(data) {
 
   log("[图标] 下载英雄头像（官方 CDN）...");
   if (!heroIds.length) {
-    log("  [!] 没有读到 data.js，先运行更新数据脚本。");
+    log("  [!] 没有读到 data/data.js，先运行更新数据脚本。");
   } else {
     await downloadMany(
       heroIds.map((id) => ({ url: CH_URL(id), file: path.join(CH_DIR, id + ".png") })),
@@ -260,7 +260,7 @@ async function fillFromHaidoubang(data) {
 
   log("[图标] 下载装备图标（腾讯官方资源）...");
   if (!itemIds.length) {
-    log("  [!] data.js 里还没有装备数据，先更新数据。");
+    log("  [!] data/data.js 里还没有装备数据，先更新数据。");
   } else {
     await downloadMany(
       itemIds.map((id) => ({ url: IT_URL(id), file: path.join(IT_DIR, id + ".png") })),

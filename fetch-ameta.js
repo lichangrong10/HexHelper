@@ -14,8 +14,8 @@ const path = require("path");
 
 const ROOT = __dirname;
 const CACHE = path.join(ROOT, "_hd_update");
-const OUT = path.join(ROOT, "ameta.js");
-const DATA_JS = path.join(ROOT, "data.js");
+const OUT = path.join(ROOT, "data", "ameta.js");
+const DATA_JS = path.join(ROOT, "data", "data.js");
 const URL = "https://arammeta.com/api/champions/augment-stats.json";
 const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) HaidouHelper/1.0";
 
@@ -98,7 +98,7 @@ async function get(url, retries = 3) {
     "utf8"
   );
 
-  log("[AramMeta] 完成：英雄 " + Object.keys(heroes).length + " 个，英雄×海克斯 " + pairs + " 条 → ameta.js（" + (fs.statSync(OUT).size / 1024).toFixed(0) + " KB）");
+  log("[AramMeta] 完成：英雄 " + Object.keys(heroes).length + " 个，英雄×海克斯 " + pairs + " 条 → data/ameta.js（" + (fs.statSync(OUT).size / 1024).toFixed(0) + " KB）");
 })().catch((e) => {
   console.error("[AramMeta] 失败（不影响数据更新）：" + (e && e.message));
   process.exit(0);

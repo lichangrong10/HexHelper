@@ -1,7 +1,7 @@
 /**
  * 海斗助手 · 海克斯说明抓取
  * 来源：aramgg 的海克斯列表页（title 属性里带完整说明）
- * 产物：augment-text.js（window.HD_AUG_TEXT = {id: "说明"}）
+ * 产物：data/augment-text.js（window.HD_AUG_TEXT = {id: "说明"}）
  *
  * 用法：node fetch-text.js（一般由 update-data.js 自动调用）
  */
@@ -13,7 +13,7 @@ const path = require("path");
 const ROOT = __dirname;
 const CACHE = path.join(ROOT, "_hd_update");
 const HTML_FILE = path.join(CACHE, "augments.html");
-const OUT = path.join(ROOT, "augment-text.js");
+const OUT = path.join(ROOT, "data", "augment-text.js");
 const URL = "https://aramgg.com/zh-CN/augments/";
 const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) HaidouHelper/1.0";
 const CACHE_DAYS = 7;

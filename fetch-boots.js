@@ -2,7 +2,7 @@
  * 海斗助手 · 鞋子对比数据（AramMeta）
  *
  * 每个英雄从 AramMeta 英雄详情里取 boots.top（最多 3 双），
- * 生成紧凑的 boots.js；每个版本只抓一次，缓存到 _hd_update。
+ * 生成紧凑的 data/boots.js；每个版本只抓一次，缓存到 _hd_update。
  *
  * 数据：Data: AramMeta (https://arammeta.com)
  */
@@ -13,8 +13,8 @@ const path = require("path");
 
 const ROOT = __dirname;
 const CACHE = path.join(ROOT, "_hd_update");
-const OUT = path.join(ROOT, "boots.js");
-const DATA_JS = path.join(ROOT, "data.js");
+const OUT = path.join(ROOT, "data", "boots.js");
+const DATA_JS = path.join(ROOT, "data", "data.js");
 const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) HaidouHelper/1.0";
 const CONCURRENCY = 4;
 
@@ -101,7 +101,7 @@ async function get(url, retries = 2) {
     "utf8"
   );
   const pairs = Object.values(heroes).reduce((n, l) => n + l.length, 0);
-  log("[鞋子] 完成：英雄 " + Object.keys(heroes).length + "，鞋子 " + pairs + " 条 → boots.js（" + (fs.statSync(OUT).size / 1024).toFixed(0) + " KB）");
+  log("[鞋子] 完成：英雄 " + Object.keys(heroes).length + "，鞋子 " + pairs + " 条 → data/boots.js（" + (fs.statSync(OUT).size / 1024).toFixed(0) + " KB）");
 })().catch((e) => {
   console.error("[鞋子] 失败（不影响数据更新）：" + (e && e.message));
   process.exit(0);

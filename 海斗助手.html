@@ -685,12 +685,12 @@
 </footer>
 
 <script src="vendor/pinyin-pro.min.js"></script>
-<script src="augment-text.js"></script>
-<script src="builds.js"></script>
-<script src="ameta.js"></script>
-<script src="boots.js"></script>
-<script src="destiny.js"></script>
-<script src="data.js"></script>
+<script src="data/augment-text.js"></script>
+<script src="data/builds.js"></script>
+<script src="data/ameta.js"></script>
+<script src="data/boots.js"></script>
+<script src="data/destiny.js"></script>
+<script src="data/data.js"></script>
 <script>
 "use strict";
 const RARITY_CN = { prismatic: "棱彩", gold: "黄金", silver: "白银" };
@@ -1863,7 +1863,7 @@ window.addEventListener("hashchange", () => {
     $("#footMeta").textContent = "数据快照 " + (SOURCE.updated ? SOURCE.updated.slice(0,10) : "?") + " · 本地更新于 " + new Date().toLocaleString("zh-CN");
   } else {
     $("#dataChip").textContent = "内置示例";
-    $("#footMeta").textContent = "未找到 data.js，当前为内置示例；运行「更新数据.bat」后刷新。";
+    $("#footMeta").textContent = "未找到 data/data.js，当前为内置示例；运行「更新数据.bat」后刷新。";
   }
   initSegSliders();
   initRailAccordion();

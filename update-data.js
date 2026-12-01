@@ -3,7 +3,7 @@
  * 数据来源：https://github.com/czgreat/aramhex-data （CC BY-NC 4.0，非官方统计）
  * 用法：双击「更新数据.bat」，或命令行 node update-data.js
  *
- * 流程：下载仓库压缩包 → 解压 → 读取最新版本 JSON → 生成同目录下 data.js
+ * 流程：下载仓库压缩包 → 解压 → 读取最新版本 JSON → 生成 data/data.js
  * 说明：压缩包/解压结果会缓存 3 天，重复运行不会反复下载。
  */
 "use strict";
@@ -20,7 +20,7 @@ const ROOT = __dirname;
 const CACHE = path.join(ROOT, "_hd_update");
 const ZIP = path.join(CACHE, "aramhex-data.zip");
 const REPO = path.join(CACHE, "repo");
-const OUT = path.join(ROOT, "data.js");
+const OUT = path.join(ROOT, "data", "data.js");
 const ZIP_URL = "https://codeload.github.com/czgreat/aramhex-data/zip/refs/heads/main";
 const CACHE_DAYS = 3;
 const MIN_AUG_GAMES = 100; // 低于这个场次的海克斯直接丢弃（避免 1 场 100% 的噪音）
@@ -192,7 +192,7 @@ function tierOf(rank, total) {
     spells,
   };
 
-  log("[4/4] 写入 data.js ...");
+  log("[4/4] 写入 data/data.js ...");
   const json = JSON.stringify(payload);
   fs.writeFileSync(
     OUT,

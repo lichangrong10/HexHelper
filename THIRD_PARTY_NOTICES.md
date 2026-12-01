@@ -4,10 +4,10 @@
 
 ## 数据
 
-- **aramhex-data**：`data.js` 的基础英雄/海克斯统计整理自 [czgreat/aramhex-data](https://github.com/czgreat/aramhex-data)，原项目采用 **CC BY-NC 4.0**（署名—非商业性使用 4.0 国际）。本仓库在其基础上做了字段整理、聚合和展示层加工；原始数据版权归原作者，使用请遵守非商业条款并保留署名。
-- **AramMeta**：`ameta.js`（海克斯提升）、`boots.js`（鞋子对比）、`destiny.js`（命运之武器/定位汇总）来自 [AramMeta](https://arammeta.com/?ref=haidou-helper) 的公开聚合结果。页面和 README 均标注 `Data: AramMeta`；不转载原始明细表，仅展示聚合后的参考值。具体使用限制以 AramMeta 站点条款为准。
-- **海斗一图流**：`builds.js` 的出装流派、出门装、技能加点等整理自 [haidou.zhishitft.cn](https://haidou.zhishitft.cn) 的公开页面。
-- **海克斯说明**：`augment-text.js` 为游戏内海克斯效果说明的整理，版权归 Riot Games。
+- **aramhex-data**：`data/data.js` 的基础英雄/海克斯统计整理自 [czgreat/aramhex-data](https://github.com/czgreat/aramhex-data)，原项目采用 **CC BY-NC 4.0**（署名—非商业性使用 4.0 国际）。本仓库在其基础上做了字段整理、聚合和展示层加工；原始数据版权归原作者，使用请遵守非商业条款并保留署名。
+- **AramMeta**：`data/ameta.js`（海克斯提升）、`data/boots.js`（鞋子对比）、`data/destiny.js`（命运之武器/定位汇总）来自 [AramMeta](https://arammeta.com/?ref=haidou-helper) 的公开聚合结果。页面和 README 均标注 `Data: AramMeta`；不转载原始明细表，仅展示聚合后的参考值。具体使用限制以 AramMeta 站点条款为准。
+- **海斗一图流**：`data/builds.js` 的出装流派、出门装、技能加点等整理自 [haidou.zhishitft.cn](https://haidou.zhishitft.cn) 的公开页面。
+- **海克斯说明**：`data/augment-text.js` 为游戏内海克斯效果说明的整理，版权归 Riot Games。
 
 统计数据是历史对局的关联结果，存在样本偏差，不代表因果，也不保证单场胜负。
 

@@ -1,6 +1,6 @@
 /**
  * 海斗助手 · 出装流派抓取（海斗一图流）
- * 产物：builds.js（window.HD_BUILDS = { heroId: [ {key,name,sample,pick,win,core,starter,rec,tips} ] }）
+ * 产物：data/builds.js（window.HD_BUILDS = { heroId: [ {key,name,sample,pick,win,core,starter,rec,tips} ] }）
  *
  * 用法：
  *   node fetch-builds.js
@@ -14,7 +14,7 @@ const path = require("path");
 
 const ROOT = __dirname;
 const CACHE = path.join(ROOT, "_hd_update", "haidou");
-const OUT = path.join(ROOT, "builds.js");
+const OUT = path.join(ROOT, "data", "builds.js");
 const BASE = "https://haidou.zhishitft.cn";
 const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) HaidouHelper/1.0";
 const CACHE_DAYS = 7;

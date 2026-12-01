@@ -12,8 +12,8 @@ const path = require("path");
 
 const ROOT = __dirname;
 const CACHE = path.join(ROOT, "_hd_update");
-const OUT = path.join(ROOT, "destiny.js");
-const DATA_JS = path.join(ROOT, "data.js");
+const OUT = path.join(ROOT, "data", "destiny.js");
+const DATA_JS = path.join(ROOT, "data", "data.js");
 const URL = "https://arammeta.com/api/tier-list.json";
 const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) HaidouHelper/1.0";
 const log = (...a) => console.log(...a);
@@ -133,7 +133,7 @@ async function get(url, retries = 2) {
       "window.HD_DESTINY=" + JSON.stringify(payload) + ";\n",
     "utf8"
   );
-  log("[命运] 完成：英雄 " + Object.keys(heroes).length + " → destiny.js（" + (fs.statSync(OUT).size / 1024).toFixed(0) + " KB）");
+  log("[命运] 完成：英雄 " + Object.keys(heroes).length + " → data/destiny.js（" + (fs.statSync(OUT).size / 1024).toFixed(0) + " KB）");
 })().catch((e) => {
   console.error("[命运] 失败（不影响数据更新）：" + (e && e.message));
   process.exit(0);

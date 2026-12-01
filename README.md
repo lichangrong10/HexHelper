@@ -55,12 +55,13 @@
 海斗助手.html          主页面（入口，双击它）
 index.html             跳转页（GitHub Pages 根路径用）
 logo.svg               站点 logo / favicon
-data.js                数据文件（脚本生成，勿手改）
-builds.js              出装流派 + 各流派的海克斯样本（脚本生成，勿手改）
-ameta.js               AramMeta 提升/置信下限（脚本生成，仅聚合结果，勿手改）
-boots.js               AramMeta 鞋子对比（脚本生成，勿手改）
-destiny.js             AramMeta 命运之武器推荐（脚本生成，勿手改）
-augment-text.js        海克斯效果说明（脚本生成，勿手改）
+data/                   生成数据目录（脚本更新，勿手改）
+  data.js              基础数据文件
+  builds.js            出装流派 + 各流派的海克斯样本
+  ameta.js             AramMeta 提升/置信下限（仅聚合结果）
+  boots.js             AramMeta 鞋子对比
+  destiny.js           AramMeta 命运之武器推荐
+  augment-text.js      海克斯效果说明
 icons/                 图标（champions/ 173 张，skills/ 692 张，augments/ 241 张，items/ 197 张，spells/ 12 张；少数无原画的海克斯用通用图标兜底）
 vendor/                第三方资源（pinyin-pro 拼音库、MiSans 字体，均本地自托管）
 update-data.js         数据更新脚本（Node 18+）
@@ -143,7 +144,7 @@ git add -A && git commit -m "update" && git push    # 本地有改动时
 
 ## 常见问题
 
-- 打开是“内置示例 · 未找到 data.js”：先运行「更新数据.bat」。
+- 打开是“内置示例 · 未找到 data/data.js”：先运行「更新数据.bat」。
 - 更新失败：检查网络；GitHub 慢的话可重试，或手动把仓库压缩包放到 `_hd_update\aramhex-data.zip` 再运行脚本。
 - `node` 找不到：安装 Node 18+，或改 `更新数据.bat` 里的 `set "NODE=..."` 兜底路径。
 - 版本号没变：删掉整个 `_hd_update` 再更新。

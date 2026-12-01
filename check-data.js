@@ -2,7 +2,7 @@
  * 海斗助手 · 数据自检
  *
  * 在 update-data.js 最后运行，检查：
- *  - data.js / builds.js / ameta.js 是否可读
+ *  - data/data.js / data/builds.js / data/ameta.js 是否可读
  *  - 每个英雄是否有出装流派、每套流派是否有核心装和海克斯样本
  *  - 海克斯 / 装备 / 技能图标是否齐全
  *  - 数据版本是否一致
@@ -43,15 +43,15 @@ const issue = (msg) => { problems++; log("  [问题] " + msg); };
 const warn = (msg) => { warns++; log("  [提示] " + msg); };
 
 try {
-  const data = readJs(path.join(ROOT, "data.js"), "HD_DATA");
-  const builds = readJs(path.join(ROOT, "builds.js"), "HD_BUILDS");
-  const skill = readJs(path.join(ROOT, "builds.js"), "HD_SKILL");
+  const data = readJs(path.join(ROOT, "data", "data.js"), "HD_DATA");
+  const builds = readJs(path.join(ROOT, "data", "builds.js"), "HD_BUILDS");
+  const skill = readJs(path.join(ROOT, "data", "builds.js"), "HD_SKILL");
   let ameta = null;
-  try { ameta = readJs(path.join(ROOT, "ameta.js"), "HD_AMETA"); } catch (_) { warn("ameta.js 不存在或无法解析，提升列会为空"); }
+  try { ameta = readJs(path.join(ROOT, "data", "ameta.js"), "HD_AMETA"); } catch (_) { warn("data/ameta.js 不存在或无法解析，提升列会为空"); }
   let bootsData = null;
-  try { bootsData = readJs(path.join(ROOT, "boots.js"), "HD_BOOTS"); } catch (_) { warn("boots.js 不存在或无法解析，鞋子对比会回退到单双"); }
+  try { bootsData = readJs(path.join(ROOT, "data", "boots.js"), "HD_BOOTS"); } catch (_) { warn("data/boots.js 不存在或无法解析，鞋子对比会回退到单双"); }
   let destinyData = null;
-  try { destinyData = readJs(path.join(ROOT, "destiny.js"), "HD_DESTINY"); } catch (_) { warn("destiny.js 不存在或无法解析，命运之武器会隐藏"); }
+  try { destinyData = readJs(path.join(ROOT, "data", "destiny.js"), "HD_DESTINY"); } catch (_) { warn("data/destiny.js 不存在或无法解析，命运之武器会隐藏"); }
 
   const heroIds = data.heroes.map((h) => String(h.i));
   log("[自检] 英雄 " + heroIds.length + "，海克斯 " + Object.keys(data.augs).length + "，流派 " + Object.values(builds).reduce((n, l) => n + l.length, 0));
