@@ -1766,8 +1766,10 @@ window.addEventListener("hashchange", () => {
   }
 
   if (HAS_REAL){
-    const when = SOURCE.updated ? " · " + SOURCE.updated.slice(0,10) : "";
-    $("#dataChip").textContent = "版本 " + SOURCE.patch + when + (SOURCE.matches ? " · " + (SOURCE.matches/10000).toFixed(0) + " 万局" : "");
+    const when = SOURCE.updated ? " · 更新 " + SOURCE.updated.slice(0,16).replace("T", " ") : "";
+    const games = SOURCE.matches ? " · 参考对局 " + Math.round(SOURCE.matches / 10000) + " 万" : "";
+    $("#dataChip").textContent = "版本 " + SOURCE.patch + when + games;
+    if (SOURCE.updated) $("#dataChip").title = "数据更新时间：" + SOURCE.updated.slice(0,16).replace("T", " ") + "\n参考对局：" + (SOURCE.matches || 0).toLocaleString("zh-CN");
     $("#footMeta").textContent = "数据快照 " + (SOURCE.updated ? SOURCE.updated.slice(0,10) : "?") + " · 本地更新于 " + new Date().toLocaleString("zh-CN");
   } else {
     $("#dataChip").textContent = "内置示例";
