@@ -5,7 +5,6 @@ HexHelper 是一个个人自用的《英雄联盟》海克斯大乱斗（ARAM Ma
 ## 快速开始
 
 - 本机：双击 `HexHelper.html`
-- 旧快捷方式：`海斗助手.html` 现在只是跳转页，会自动打开 `HexHelper.html`
 - 新电脑：`git clone` 之后同样双击（数据与图标都在仓库里）
 - 手机/临时：部署到 GitHub Pages（见下）
 
