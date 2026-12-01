@@ -5,14 +5,14 @@
  * 用途：给海克斯排行提供 AramMeta 的 lift / 置信下限 / 样本数
  * 条款：展示处需标注 Data: AramMeta 并链接到 arammeta.com；不保存原始表，仅生成聚合后的精简数据。
  *
- * 用法：node fetch-ameta.js（由 update-data.js 自动调用）
+ * 用法：node scripts/fetch-ameta.js（由 update-data.js 自动调用）
  */
 "use strict";
 
 const fs = require("fs");
 const path = require("path");
 
-const ROOT = __dirname;
+const ROOT = path.join(__dirname, "..");
 const CACHE = path.join(ROOT, "_hd_update");
 const OUT = path.join(ROOT, "data", "ameta.js");
 const DATA_JS = path.join(ROOT, "data", "data.js");

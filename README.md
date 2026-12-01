@@ -64,14 +64,15 @@ data/                   生成数据目录（脚本更新，勿手改）
   augment-text.js      海克斯效果说明
 icons/                 图标（champions/ 173 张，skills/ 692 张，augments/ 241 张，items/ 197 张，spells/ 12 张；少数无原画的海克斯用通用图标兜底）
 vendor/                第三方资源（pinyin-pro 拼音库、MiSans 字体，均本地自托管）
-update-data.js         数据更新脚本（Node 18+）
-fetch-icons.js         图标下载脚本
-fetch-text.js          海克斯说明抓取脚本
-fetch-builds.js        出装流派抓取脚本
-fetch-ameta.js         AramMeta 提升数据抓取脚本
-fetch-boots.js         AramMeta 鞋子对比抓取脚本
-fetch-destiny.js       AramMeta 命运之武器抓取脚本
-check-data.js          数据自检（流派/图标/版本完整性）
+scripts/                数据更新与自检脚本
+  update-data.js       数据更新入口（Node 18+）
+  fetch-icons.js       图标下载脚本
+  fetch-text.js        海克斯说明抓取脚本
+  fetch-builds.js      出装流派抓取脚本
+  fetch-ameta.js       AramMeta 提升数据抓取脚本
+  fetch-boots.js       AramMeta 鞋子对比抓取脚本
+  fetch-destiny.js     AramMeta 命运之武器抓取脚本
+  check-data.js        数据自检（流派/图标/版本完整性）
 更新数据.bat           双击更新（Windows）
 更新数据-定时.bat      给计划任务用的版本
 THIRD_PARTY_NOTICES.md 第三方数据/素材来源与许可说明

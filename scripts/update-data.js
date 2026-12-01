@@ -1,7 +1,7 @@
 /**
  * 海斗助手 · 数据自动更新脚本
  * 数据来源：https://github.com/czgreat/aramhex-data （CC BY-NC 4.0，非官方统计）
- * 用法：双击「更新数据.bat」，或命令行 node update-data.js
+ * 用法：双击「更新数据.bat」，或命令行 node scripts/update-data.js
  *
  * 流程：下载仓库压缩包 → 解压 → 读取最新版本 JSON → 生成 data/data.js
  * 说明：压缩包/解压结果会缓存 3 天，重复运行不会反复下载。
@@ -16,7 +16,8 @@ const IS_WIN = process.platform === "win32";
 const CURL = IS_WIN ? "curl.exe" : "curl";
 const UNZIP = IS_WIN ? "tar.exe" : "unzip";
 
-const ROOT = __dirname;
+const ROOT = path.join(__dirname, "..");
+const SCRIPT_DIR = __dirname;
 const CACHE = path.join(ROOT, "_hd_update");
 const ZIP = path.join(CACHE, "aramhex-data.zip");
 const REPO = path.join(CACHE, "repo");
@@ -215,7 +216,7 @@ function tierOf(rank, total) {
   try {
     log("");
     log("[图标] 检查并更新英雄 / 海克斯图标 ...");
-    execFileSync(process.execPath, [path.join(ROOT, "fetch-icons.js")], { stdio: "inherit" });
+    execFileSync(process.execPath, [path.join(SCRIPT_DIR, "fetch-icons.js")], { stdio: "inherit" });
   } catch (e) {
     log("[图标] 更新失败（不影响数据）：" + e.message);
   }
@@ -224,7 +225,7 @@ function tierOf(rank, total) {
   try {
     log("");
     log("[说明] 更新海克斯效果说明 ...");
-    execFileSync(process.execPath, [path.join(ROOT, "fetch-text.js")], { stdio: "inherit" });
+    execFileSync(process.execPath, [path.join(SCRIPT_DIR, "fetch-text.js")], { stdio: "inherit" });
   } catch (e) {
     log("[说明] 更新失败（不影响数据）：" + e.message);
   }
@@ -233,7 +234,7 @@ function tierOf(rank, total) {
   try {
     log("");
     log("[流派] 更新出装流派 ...");
-    execFileSync(process.execPath, [path.join(ROOT, "fetch-builds.js")], { stdio: "inherit" });
+    execFileSync(process.execPath, [path.join(SCRIPT_DIR, "fetch-builds.js")], { stdio: "inherit" });
   } catch (e) {
     log("[流派] 更新失败（不影响数据）：" + e.message);
   }
@@ -242,7 +243,7 @@ function tierOf(rank, total) {
   try {
     log("");
     log("[AramMeta] 更新提升列 ...");
-    execFileSync(process.execPath, [path.join(ROOT, "fetch-ameta.js")], { stdio: "inherit" });
+    execFileSync(process.execPath, [path.join(SCRIPT_DIR, "fetch-ameta.js")], { stdio: "inherit" });
   } catch (e) {
     log("[AramMeta] 更新失败（不影响数据）：" + e.message);
   }
@@ -251,7 +252,7 @@ function tierOf(rank, total) {
   try {
     log("");
     log("[鞋子] 更新鞋子对比 ...");
-    execFileSync(process.execPath, [path.join(ROOT, "fetch-boots.js")], { stdio: "inherit" });
+    execFileSync(process.execPath, [path.join(SCRIPT_DIR, "fetch-boots.js")], { stdio: "inherit" });
   } catch (e) {
     log("[鞋子] 更新失败（不影响数据）：" + e.message);
   }
@@ -260,7 +261,7 @@ function tierOf(rank, total) {
   try {
     log("");
     log("[命运] 更新命运之武器 ...");
-    execFileSync(process.execPath, [path.join(ROOT, "fetch-destiny.js")], { stdio: "inherit" });
+    execFileSync(process.execPath, [path.join(SCRIPT_DIR, "fetch-destiny.js")], { stdio: "inherit" });
   } catch (e) {
     log("[命运] 更新失败（不影响数据）：" + e.message);
   }
@@ -269,7 +270,7 @@ function tierOf(rank, total) {
   try {
     log("");
     log("[自检] 检查数据完整性 ...");
-    execFileSync(process.execPath, [path.join(ROOT, "check-data.js")], { stdio: "inherit" });
+    execFileSync(process.execPath, [path.join(SCRIPT_DIR, "check-data.js")], { stdio: "inherit" });
   } catch (e) {
     log("[自检] 运行失败：" + e.message);
   }

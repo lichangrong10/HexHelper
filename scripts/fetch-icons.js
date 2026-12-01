@@ -7,14 +7,14 @@
  *  - 装备图标：腾讯官方静态资源（item_metadata.json 里的 icon 地址）
  *  - 召唤师技能：Data Dragon 官方 CDN
  *
- * 用法：node fetch-icons.js   （一般由 update-data.js 自动调用，不用手动跑）
+ * 用法：node scripts/fetch-icons.js   （一般由 update-data.js 自动调用，不用手动跑）
  */
 "use strict";
 
 const fs = require("fs");
 const path = require("path");
 
-const ROOT = __dirname;
+const ROOT = path.join(__dirname, "..");
 const ICONS = path.join(ROOT, "icons");
 const CH_DIR = path.join(ICONS, "champions");
 const AU_DIR = path.join(ICONS, "augments");

@@ -3,8 +3,8 @@
  * 产物：data/builds.js（window.HD_BUILDS = { heroId: [ {key,name,sample,pick,win,core,starter,rec,tips} ] }）
  *
  * 用法：
- *   node fetch-builds.js
- *   node fetch-builds.js --local <haidou 缓存目录>   # 离线用现成缓存
+ *   node scripts/fetch-builds.js
+ *   node scripts/fetch-builds.js --local <haidou 缓存目录>   # 离线用现成缓存
  * 一般由 update-data.js 自动调用。
  */
 "use strict";
@@ -12,7 +12,7 @@
 const fs = require("fs");
 const path = require("path");
 
-const ROOT = __dirname;
+const ROOT = path.join(__dirname, "..");
 const CACHE = path.join(ROOT, "_hd_update", "haidou");
 const OUT = path.join(ROOT, "data", "builds.js");
 const BASE = "https://haidou.zhishitft.cn";

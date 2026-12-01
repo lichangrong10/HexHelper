@@ -3,14 +3,14 @@
  * 来源：aramgg 的海克斯列表页（title 属性里带完整说明）
  * 产物：data/augment-text.js（window.HD_AUG_TEXT = {id: "说明"}）
  *
- * 用法：node fetch-text.js（一般由 update-data.js 自动调用）
+ * 用法：node scripts/fetch-text.js（一般由 update-data.js 自动调用）
  */
 "use strict";
 
 const fs = require("fs");
 const path = require("path");
 
-const ROOT = __dirname;
+const ROOT = path.join(__dirname, "..");
 const CACHE = path.join(ROOT, "_hd_update");
 const HTML_FILE = path.join(CACHE, "augments.html");
 const OUT = path.join(ROOT, "data", "augment-text.js");

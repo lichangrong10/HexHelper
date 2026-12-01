@@ -10,7 +10,7 @@
 const fs = require("fs");
 const path = require("path");
 
-const ROOT = __dirname;
+const ROOT = path.join(__dirname, "..");
 const CACHE = path.join(ROOT, "_hd_update");
 const OUT = path.join(ROOT, "data", "destiny.js");
 const DATA_JS = path.join(ROOT, "data", "data.js");

@@ -12,7 +12,7 @@ echo   海斗助手 - 数据自动更新
 echo ==========================================
 echo.
 
-"%NODE%" "%~dp0update-data.js"
+"%NODE%" "%~dp0scripts\update-data.js"
 
 if errorlevel 1 (
   echo.
