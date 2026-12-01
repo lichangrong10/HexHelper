@@ -22,16 +22,16 @@
 
   /* 顶栏 */
   .bar{
-    position:sticky;top:0;z-index:30;height:56px;display:flex;align-items:center;justify-content:space-between;
+    position:sticky;top:0;z-index:30;height:56px;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;
     gap:16px;padding:0 20px;border-bottom:1px solid rgba(255,255,255,.07);
     background:rgba(11,11,12,.88);backdrop-filter:blur(12px);
   }
-  .brand{display:flex;align-items:center;gap:8px;min-width:0;text-decoration:none;color:inherit;cursor:pointer}
+  .brand{justify-self:start;display:flex;align-items:center;gap:8px;min-width:0;text-decoration:none;color:inherit;cursor:pointer}
   .brand .logo{display:grid;place-items:center;width:24px;height:24px;flex:none;color:var(--mut)}
   .brand .logo img{width:24px;height:24px;display:block}
   .brand b{font-size:15.5px;font-weight:600;letter-spacing:.2px;white-space:nowrap}
   .brand span:not(.logo){font-size:11.5px;color:var(--mut2);white-space:nowrap}
-  .bar-right{display:flex;align-items:center;gap:14px;flex:none}
+  .bar-right{justify-self:end;display:flex;align-items:center;gap:14px;flex:none}
   .ghost{font-size:11.5px;color:var(--mut2);white-space:nowrap}
 
   /* 布局 */
@@ -131,7 +131,13 @@
   .panel{border-top:1px solid var(--line);padding-top:10px}
   .panel-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-size:10.5px;color:var(--mut2);margin-bottom:4px}
   .panel-head b{font-size:12.5px;font-weight:600;color:var(--fg2)}
-  .top-search{flex:1;max-width:520px;min-width:0;position:relative}
+  .top-center{position:relative;justify-self:center;min-width:0}
+  .top-search{width:360px;max-width:360px;flex:none;min-width:0;position:relative}
+  .recent-heroes{position:absolute;left:calc(100% + 8px);top:50%;transform:translateY(-50%);display:flex;align-items:center;gap:5px}
+  .recent-hero{position:relative;width:26px;height:26px;padding:0;border:1px solid var(--line);border-radius:7px;background:var(--tile);overflow:hidden;cursor:pointer;transition:border-color .12s,transform .12s}
+  .recent-hero:hover{border-color:rgba(255,255,255,.28);transform:translateY(-1px)}
+  .recent-hero img{position:relative;z-index:1;width:100%;height:100%;object-fit:cover;display:block}
+  .recent-hero span{position:absolute;inset:0;z-index:0;display:grid;place-items:center;font-size:10px;color:var(--mut);background:var(--tile)}
   .top-search::before{
     content:"";position:absolute;left:14px;top:50%;width:15px;height:15px;transform:translateY(-50%);
     background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a1a1a8' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.4-3.4'/%3E%3C/svg%3E") center/contain no-repeat;
@@ -414,16 +420,21 @@
     .destiny-side{grid-column:1 / -1;position:static;max-height:none;order:3}
   }
 
+  @media (max-width:1320px){
+    .recent-heroes{display:none}
+  }
+
   @media (max-width:960px){
     .wrap{grid-template-columns:1fr;gap:16px;padding:14px}
     .main{order:1}
     .side{order:2;position:static;display:grid;grid-template-columns:1fr 1fr;gap:14px}
     .seg{gap:10px}
     thead th{top:52px}
-    .top-search{order:3;flex-basis:100%;max-width:none}
+    .top-center{order:3;flex:1 1 100%;position:static;display:flex;align-items:center;gap:8px}
+    .top-search{order:0;flex:1;width:auto;max-width:none}
     .top-search .kbd{display:none}
     .top-search .search{padding-right:16px}
-    .bar{height:auto;min-height:56px;padding:10px 14px;flex-wrap:wrap;gap:10px}
+    .bar{display:flex;height:auto;min-height:56px;padding:10px 14px;flex-wrap:wrap;gap:10px}
     .more-grid{grid-template-columns:1fr}
   }
 
@@ -468,10 +479,13 @@
     <span class="logo" aria-hidden="true"><img src="logo.svg" alt=""></span>
     <b>海斗助手</b>
   </a>
-  <div class="top-search">
-    <input id="search" class="search" placeholder="搜索英雄：中文 / 拼音 / 首字母（如 ys）" autocomplete="off">
-    <span class="kbd">Ctrl K</span>
-    <div class="sres" id="searchResults"></div>
+  <div class="top-center">
+    <div class="top-search">
+      <input id="search" class="search" placeholder="搜索英雄：中文 / 拼音 / 首字母（如 ys）" autocomplete="off">
+      <span class="kbd">Ctrl K</span>
+      <div class="sres" id="searchResults"></div>
+    </div>
+    <div class="recent-heroes" id="recentHeroes" hidden></div>
   </div>
   <div class="bar-right">
     <span class="ghost" id="dataChip">加载中…</span>
@@ -878,6 +892,30 @@ function savePrefs(){
   } catch(_) {}
 }
 function scheduleSave(){ clearTimeout(saveTimer); saveTimer = setTimeout(savePrefs, 250); }
+const RECENT_KEY = "hd-recent-heroes-v1";
+function loadRecentHeroes(){
+  try {
+    const arr = JSON.parse(localStorage.getItem(RECENT_KEY));
+    return Array.isArray(arr) ? arr.filter(id => SOURCE.heroes.some(h => h.id === id)).slice(0, 5) : [];
+  } catch (_) { return []; }
+}
+let recentHeroIds = loadRecentHeroes();
+function renderRecentHeroes(){
+  const box = $("#recentHeroes");
+  if (!box) return;
+  box.innerHTML = recentHeroIds.map((id) => {
+    const h = SOURCE.heroes.find(x => x.id === id);
+    if (!h) return "";
+    return '<button type="button" class="recent-hero" data-id="' + id + '" title="' + h.name + '"><img src="icons/champions/' + id + '.png" alt="" onerror="this.remove()"><span>' + h.short.slice(0, 1) + '</span></button>';
+  }).join("");
+  box.hidden = !recentHeroIds.length;
+}
+function rememberHero(id){
+  if (!SOURCE.heroes.some(h => h.id === id)) return;
+  recentHeroIds = [id, ...recentHeroIds.filter(x => x !== id)].slice(0, 5);
+  try { localStorage.setItem(RECENT_KEY, JSON.stringify(recentHeroIds)); } catch (_) {}
+  renderRecentHeroes();
+}
 
 const avg = a => a.reduce((x,y)=>x+y,0)/(a.length||1);
 function zFn(a){ const m = avg(a), v = avg(a.map(x=>(x-m)*(x-m))), s = Math.sqrt(v)||1; return x => (x-m)/s; }
@@ -1111,6 +1149,7 @@ function pickHero(id){
   state.heroId = id;
   state.view = "guide";
   state.searchOpen = false;
+  rememberHero(id);
   const h = SOURCE.heroes.find(x => x.id === id);
   if (h) $("#search").value = h.short;
   const target = "#" + id;
@@ -1692,6 +1731,11 @@ $("#homeTiers").addEventListener("click", (e) => {
   if (b && b.dataset.id) pickHero(b.dataset.id);
 });
 
+$("#recentHeroes").addEventListener("click", (e) => {
+  const b = e.target.closest(".recent-hero");
+  if (b) pickHero(b.dataset.id);
+});
+
 window.addEventListener("hashchange", () => {
   const hash = (location.hash || "").replace(/^#/, "");
   const h = SOURCE.heroes.find((x) => x.id === hash);
@@ -1778,6 +1822,7 @@ window.addEventListener("hashchange", () => {
   initSegSliders();
   initRailAccordion();
   renderBands();
+  renderRecentHeroes();
   render();
 })();
 </script>
