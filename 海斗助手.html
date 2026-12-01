@@ -89,6 +89,12 @@
   .band-title{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;min-width:0}
   .band-zh{font-style:normal;font-size:12.5px;font-weight:600;color:#f5d76e}
   .band-line{font-size:11px;line-height:1.55;color:var(--mut);margin-top:3px}
+  .special-item{display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid rgba(255,255,255,.12)}
+  .special-item:first-child{border-top:0;padding-top:0}
+  .special-item img{width:28px;height:28px;border-radius:6px;border:1px solid var(--line);object-fit:cover;flex:none}
+  .special-meta{min-width:0}
+  .special-name{font-size:12px;font-weight:600;color:var(--fg2)}
+  .special-src{font-size:10px;line-height:1.4;color:var(--mut2);margin-top:1px}
   .side{min-width:0;position:sticky;top:74px;align-self:start;display:flex;flex-direction:column;gap:20px;max-height:calc(100vh - 84px);overflow-y:auto;padding-right:4px}
   .hcard{background:var(--tile);border:1px solid var(--line);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:7px}
   .hc-head{display:flex;align-items:center;gap:9px}
@@ -644,6 +650,13 @@
         <div class="rail-meta"><a class="ameta-link" href="https://arammeta.com/zh-cn/?ref=haidou-helper" target="_blank" rel="noopener">Data: AramMeta</a></div>
         <div id="roleStats"></div>
         <div class="dc-note">英雄可能同时属于多个定位，会重复计入；lift 为相对英雄基准的提升。</div>
+      </div>
+    </details>
+    <details class="hcard rail-panel">
+      <summary><span class="rail-title">海克斯装备</span><span class="rail-sub">4 件</span></summary>
+      <div class="rail-body">
+        <div id="specialItems"></div>
+        <div class="dc-note">仅通过海克斯任务获得，商店买不到。</div>
       </div>
     </details>
     <details class="hcard rail-panel" open>
@@ -1317,6 +1330,22 @@ function renderBands(){
   ).join("");
 }
 
+const SPECIAL_ITEMS = [
+  { id: "994403", name: "金铲铲", src: "海牛阿福的勇士", cond: "参与击杀达到要求" },
+  { id: "228002", name: "沃格勒特的巫师帽", src: "沃格勒特的巫师帽", cond: "持有灭世者的死亡之帽 + 中娅沙漏" },
+  { id: "223069", name: "虚空献祭", src: "艾卡西亚的陷落", cond: "持有日炎圣盾 + 璀璨回响后合成" },
+  { id: "226668", name: "终极九头蛇", src: "终极九头蛇", cond: "拥有贪欲九头蛇 + 亵渎九头蛇 + 巨型九头蛇" },
+];
+function renderSpecialItems(){
+  const box = $("#specialItems");
+  if (!box) return;
+  box.innerHTML = SPECIAL_ITEMS.map((it) =>
+    '<div class="special-item" title="来源：' + it.src + ' · ' + it.cond + '">' +
+    '<img src="icons/items/' + it.id + '.png" alt="" loading="lazy" onerror="this.remove()">' +
+    '<div class="special-meta"><div class="special-name">' + it.name + '</div><div class="special-src">' + it.src + ' · ' + it.cond + '</div></div></div>'
+  ).join("");
+}
+
 function initRailAccordion(){
   const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const dur = reduce ? 1 : 300;
@@ -1822,6 +1851,7 @@ window.addEventListener("hashchange", () => {
   initSegSliders();
   initRailAccordion();
   renderBands();
+  renderSpecialItems();
   renderRecentHeroes();
   render();
 })();
