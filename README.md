@@ -1,10 +1,10 @@
-# 海斗海克斯助手（ARAM Mayhem Helper）
+# HexHelper
 
-个人自用的《英雄联盟》海克斯大乱斗（ARAM Mayhem）海克斯选择助手。纯静态页面，克隆下来双击就能用，数据和图标都打包在仓库里，整个文件夹可以随便挪位置。
+HexHelper 是一个个人自用的《英雄联盟》海克斯大乱斗（ARAM Mayhem）海克斯选择助手。纯静态页面，克隆下来双击就能用，数据和图标都打包在仓库里，整个文件夹可以随便挪位置。
 
 ## 快速开始
 
-- 本机：双击 `海斗助手.html`
+- 本机：双击 `HexHelper.html`
 - 新电脑：`git clone` 之后同样双击（数据与图标都在仓库里）
 - 手机/临时：部署到 GitHub Pages（见下）
 
@@ -29,11 +29,11 @@
 - **品质筛选**（棱彩 / 黄金 / 白银）、**小样本收缩**（防止几十场的极端胜率霸榜）、**只看 ≥3000 场**
 - 英雄头像用 CommunityDragon（Riot 官方 CDN），海克斯图标用游戏内美术，均已下载到本地，离线可用
 - **深色主题**：整站固定深色，没有浅色切换
-- 深链接：`海斗助手.html#157` 定位亚索；`#home` 回英雄梯度首页；`?tab=augments` 打开海克斯梯度；`?q=ys` 预填英雄搜索；`?pick=gsbq,dtmf,mscq` 预填三选一；`?aug=gsbq` 预填表格筛选；`?build=crit` 指定出装流派；`?scope=build` 或 `?scope=all` 指定海克斯范围；`?risk=steady`、`?risk=upside` 指定排序偏好；`?rarity=all&sort=score&w=60` 指定筛选/排序/权重
+- 深链接：`HexHelper.html#157` 定位亚索；`#home` 回英雄梯度首页；`?tab=augments` 打开海克斯梯度；`?q=ys` 预填英雄搜索；`?pick=gsbq,dtmf,mscq` 预填三选一；`?aug=gsbq` 预填表格筛选；`?build=crit` 指定出装流派；`?scope=build` 或 `?scope=all` 指定海克斯范围；`?risk=steady`、`?risk=upside` 指定排序偏好；`?rarity=all&sort=score&w=60` 指定筛选/排序/权重
 
 ## 使用
 
-1. 双击「海斗助手.html」，默认进入「英雄梯度」首页。
+1. 双击「HexHelper.html」，默认进入「英雄梯度」首页。
 2. 首页顶部可切「英雄梯度 / 海克斯梯度」：
    - 英雄梯度：按 T0–T5 展示全部英雄（T0 = 排名前 5），可按「全部 / 战士 / 刺客 / 法师 / 射手 / 坦克 / 辅助」筛选；点击英雄进入对应攻略
    - 海克斯梯度：按全英雄样本聚合的胜率/选取综合排序分档（T0–T5），可按棱彩/黄金/白银筛选；悬停海克斯可看效果说明
@@ -52,9 +52,9 @@
 ## 目录结构
 
 ```
-海斗助手.html          主页面（入口，双击它）
+HexHelper.html          主页面（入口，双击它）
 index.html             跳转页（GitHub Pages 根路径用）
-logo.svg               站点 logo / favicon
+hextech_icon.svg               站点 logo / favicon
 data/                   生成数据目录（脚本更新，勿手改）
   data.js              基础数据文件
   builds.js            出装流派 + 各流派的海克斯样本
@@ -94,17 +94,17 @@ _hd_update/            更新缓存（压缩包缓存 3 天，可随时删）
 用管理员命令提示符：
 
 ```bat
-schtasks /Create /TN "海斗助手数据更新" /TR "\"<项目目录>\更新数据-定时.bat\"" /SC WEEKLY /D MON /ST 09:00 /F
+schtasks /Create /TN "HexHelper数据更新" /TR "\"<项目目录>\更新数据-定时.bat\"" /SC WEEKLY /D MON /ST 09:00 /F
 ```
 
 - 路径按实际位置改；`/D MON` 是每周一，`/ST 09:00` 是早上 9 点
-- 手动触发一次：`schtasks /Run /TN "海斗助手数据更新"`
-- 删除任务：`schtasks /Delete /TN "海斗助手数据更新" /F`
+- 手动触发一次：`schtasks /Run /TN "HexHelper数据更新"`
+- 删除任务：`schtasks /Delete /TN "HexHelper数据更新" /F`
 - 日志：`_hd_update\update.log`
 
 ### 需要手动维护的部分
 
-- 乐队列表和效果：`海斗助手.html` 里的 `BANDS` 数组（当前 13 个乐队，Riot 改机制时手动改）
+- 乐队列表和效果：`HexHelper.html` 里的 `BANDS` 数组（当前 13 个乐队，Riot 改机制时手动改）
 - 新增英雄/海克斯后自检报缺时，补图标或等下一次更新
 
 ## 公司 ↔ 家里 同步
@@ -115,7 +115,7 @@ schtasks /Create /TN "海斗助手数据更新" /TR "\"<项目目录>\更新数�
 cd <项目目录>
 git init
 git add -A
-git commit -m "init: 海斗助手"
+git commit -m "init: HexHelper"
 git branch -M main
 git remote add origin https://github.com/<你的用户名>/<仓库名>.git
 git push -u origin main
@@ -126,7 +126,7 @@ git push -u origin main
 ```bash
 git clone https://github.com/<你的用户名>/<仓库名>.git
 cd <仓库名>
-start 海斗助手.html
+start HexHelper.html
 ```
 
 日常同步：

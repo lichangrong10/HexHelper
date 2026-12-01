@@ -1,5 +1,5 @@
 /**
- * 海斗助手 · 数据自检
+ * HexHelper · 数据自检
  *
  * 在 update-data.js 最后运行，检查：
  *  - data/data.js / data/builds.js / data/ameta.js 是否可读

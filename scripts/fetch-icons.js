@@ -1,5 +1,5 @@
 /**
- * 海斗助手 · 图标下载脚本
+ * HexHelper · 图标下载脚本
  *
  * 图标来源：
  *  - 英雄头像：CommunityDragon（Riot 官方 CDN）

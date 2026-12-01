@@ -1,5 +1,5 @@
 /**
- * 海斗助手 · AramMeta 数据脚本
+ * HexHelper · AramMeta 数据脚本
  *
  * 数据：https://arammeta.com/api/champions/augment-stats.json（仅当前版本）
  * 用途：给海克斯排行提供 AramMeta 的 lift / 置信下限 / 样本数

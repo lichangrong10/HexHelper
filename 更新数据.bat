@@ -8,7 +8,7 @@ where node >nul 2>nul
 if errorlevel 1 set "NODE=%USERPROFILE%\.dsh\dsh-runtimes\dsh-primary-runtime\dependencies\node\bin\node.exe"
 
 echo ==========================================
-echo   海斗助手 - 数据自动更新
+echo HexHelper - 数据自动更新
 echo ==========================================
 echo.
 
@@ -19,7 +19,7 @@ if errorlevel 1 (
   echo [失败] 更新没有完成，请看看上面的报错信息。
 ) else (
   echo.
-  echo [完成] data 数据已更新，刷新「海斗助手.html」就能看到新数据。
+  echo [完成] data 数据已更新，刷新「HexHelper.html」就能看到新数据。
 )
 
 echo.

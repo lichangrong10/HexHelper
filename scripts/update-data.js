@@ -1,5 +1,5 @@
 /**
- * 海斗助手 · 数据自动更新脚本
+ * HexHelper · 数据自动更新脚本
  * 数据来源：https://github.com/czgreat/aramhex-data （CC BY-NC 4.0，非官方统计）
  * 用法：双击「更新数据.bat」，或命令行 node scripts/update-data.js
  *
@@ -275,5 +275,5 @@ function tierOf(rank, total) {
     log("[自检] 运行失败：" + e.message);
   }
   log("");
-  log("刷新「海斗助手.html」即可看到新数据。");
+  log("刷新「HexHelper.html」即可看到新数据。");
 })();

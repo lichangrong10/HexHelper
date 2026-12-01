@@ -1,5 +1,5 @@
 /**
- * 海斗助手 · 命运之武器推荐（AramMeta）
+ * HexHelper · 命运之武器推荐（AramMeta）
  *
  * 取 AramMeta tier-list 里每个英雄的 destinyItem：
  * 第一件传说装备（命运之武器）推荐的主选 / 备选装备及 lift。

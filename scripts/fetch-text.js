@@ -1,5 +1,5 @@
 /**
- * 海斗助手 · 海克斯说明抓取
+ * HexHelper · 海克斯说明抓取
  * 来源：aramgg 的海克斯列表页（title 属性里带完整说明）
  * 产物：data/augment-text.js（window.HD_AUG_TEXT = {id: "说明"}）
  *

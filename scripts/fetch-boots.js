@@ -1,5 +1,5 @@
 /**
- * 海斗助手 · 鞋子对比数据（AramMeta）
+ * HexHelper · 鞋子对比数据（AramMeta）
  *
  * 每个英雄从 AramMeta 英雄详情里取 boots.top（最多 3 双），
  * 生成紧凑的 data/boots.js；每个版本只抓一次，缓存到 _hd_update。

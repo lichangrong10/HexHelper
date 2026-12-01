@@ -1,5 +1,5 @@
 /**
- * 海斗助手 · 出装流派抓取（海斗一图流）
+ * HexHelper · 出装流派抓取（海斗一图流）
  * 产物：data/builds.js（window.HD_BUILDS = { heroId: [ {key,name,sample,pick,win,core,starter,rec,tips} ] }）
  *
  * 用法：
