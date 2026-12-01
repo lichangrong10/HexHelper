@@ -1,0 +1,7 @@
+_hd_update/
+*.log
+Thumbs.db
+.DS_Store
+.vscode/
+icons/manifest.json
+icons/augment-slugs.json
