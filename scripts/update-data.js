@@ -3,7 +3,7 @@
  * 数据来源：https://github.com/czgreat/aramhex-data （CC BY-NC 4.0，非官方统计）
  * 用法：双击「更新数据.bat」，或命令行 node scripts/update-data.js
  *
- * 流程：下载仓库压缩包 → 解压 → 读取最新版本 JSON → 生成 data/data.js 和 data/announcements.js
+ * 流程：下载仓库压缩包 → 解压 → 读取最新版本 JSON → 生成 data/data.js 和 data/announcements.js → 抓取平衡改动
  * 说明：压缩包/解压结果会缓存 3 天，重复运行不会反复下载。
  */
 "use strict";
@@ -311,6 +311,12 @@ function tierOf(rank, total) {
     writeAnnouncements(previousData, payload);
   } catch (e) {
     log("[公告] 生成失败（不影响数据）：" + e.message);
+  }
+  try {
+    log("[公告] 抓取官方平衡改动 ...");
+    execFileSync(process.execPath, [path.join(SCRIPT_DIR, "fetch-balance-notes.js")], { stdio: "inherit" });
+  } catch (e) {
+    log("[公告] 平衡改动抓取失败（不影响数据）：" + e.message);
   }
 
   // 生成成功后删除解压目录（保留压缩包，3 天内再运行可复用）

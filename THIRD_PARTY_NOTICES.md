@@ -8,6 +8,7 @@
 - **AramMeta**：`data/ameta.js`（海克斯提升）、`data/boots.js`（鞋子对比）、`data/destiny.js`（命运之武器/定位汇总）来自 [AramMeta](https://arammeta.com/?ref=haidou-helper) 的公开聚合结果。页面和 README 均标注 `Data: AramMeta`；不转载原始明细表，仅展示聚合后的参考值。具体使用限制以 AramMeta 站点条款为准。
 - **海斗一图流**：`data/builds.js` 的出装流派、出门装、技能加点等整理自 [haidou.zhishitft.cn](https://haidou.zhishitft.cn) 的公开页面。
 - **海克斯说明**：`data/augment-text.js` 为游戏内海克斯效果说明的整理，版权归 Riot Games。
+- **平衡改动**：`data/announcements.js` 的自动平衡条目解析自 [LoL Wiki](https://wiki.leagueoflegends.com/en-us/ARAM:_Mayhem) 的补丁页 `ARAM: Mayhem` 段落；只截取数值改动并附来源链接，具体以官方公告为准。
 
 统计数据是历史对局的关联结果，存在样本偏差，不代表因果，也不保证单场胜负。
 

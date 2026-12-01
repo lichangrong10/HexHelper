@@ -63,6 +63,7 @@
   .balance-tag.nerf{color:#ffa3a3;border-color:rgba(255,163,163,.35);background:rgba(255,163,163,.06)}
   .balance-tag.buff{color:#8fd6ad;border-color:rgba(143,214,173,.35);background:rgba(143,214,173,.06)}
   .balance-tag.adjust{color:#f5d76e;border-color:rgba(245,215,110,.32);background:rgba(245,215,110,.05)}
+  .balance-cat{flex:none;font-size:10px;color:var(--mut2);border:1px solid var(--line);border-radius:4px;padding:0 5px;line-height:1.7}
   .balance-name{color:var(--fg2);font-weight:600;flex:none}
   .balance-detail{color:var(--mut2)}
   .update-empty{font-size:11.5px;line-height:1.7;color:var(--mut2);border:1px dashed var(--line);border-radius:10px;padding:14px 16px}
@@ -1587,15 +1588,19 @@ function renderHomeUpdates(){
     if (ch.addedAugCount) chips.push('<span class="update-change add">新增海克斯 ' + ch.addedAugCount + '</span>');
     if (ch.removedAugCount) chips.push('<span class="update-change remove">移除海克斯 ' + ch.removedAugCount + '</span>');
     const bal = balances.filter((b) => String(b.patch) === String(e.patch));
+    const wiki = bal.find((b) => b.sourceUrl);
+    const balHead = '平衡改动' + (wiki && wiki.sourcePatch ? ' · <a href="' + escapeText(wiki.sourceUrl) + '" target="_blank" rel="noopener">LoL Wiki ' + escapeText(wiki.sourcePatch) + '</a>' : '');
     const balHtml = bal.length
-      ? '<div class="update-balance"><div class="update-balance-head">平衡改动</div>' + bal.map((b) => {
+      ? '<div class="update-balance"><div class="update-balance-head">' + balHead + '</div>' + bal.map((b) => {
           const kind = b.change === "buff" ? "buff" : b.change === "nerf" ? "nerf" : "adjust";
           const label = kind === "buff" ? "增强" : kind === "nerf" ? "削弱" : "调整";
+          const cat = b.category === "hero" ? "英雄" : b.category === "augment" ? "海克斯" : "";
           return '<div class="balance-row"><span class="balance-tag ' + kind + '">' + label + '</span>' +
+            (cat ? '<span class="balance-cat">' + cat + '</span>' : '') +
             '<span class="balance-name">' + escapeText(b.name) + '</span>' +
             '<span class="balance-detail">' + escapeText(b.detail) + '</span></div>';
         }).join("") + '</div>'
-      : '<div class="update-balance"><div class="update-balance-head">平衡改动</div><div class="balance-empty">本期暂无已录入的官方平衡改动，可查看数据源说明。</div></div>';
+      : '<div class="update-balance"><div class="update-balance-head">' + balHead + '</div><div class="balance-empty">本期未抓取到 Wiki 平衡改动，可查看数据源说明。</div></div>';
     return '<article class="update-card">' +
       '<div class="update-head"><div><div class="update-kicker">数据更新</div><div class="update-title">' + escapeText(e.title || ("数据更新：" + e.patch)) + '</div></div>' +
       '<time class="update-date">' + updateDate(e.date) + '</time></div>' +
@@ -1612,7 +1617,7 @@ function renderHome(){
   const updates = state.homeTab === "updates";
   const aug = state.homeTab === "augments";
   $("#homeTitle").textContent = updates ? "更新公告" : aug ? "海克斯梯度" : "英雄梯度";
-  $("#homeSub").textContent = updates ? "数据更新记录与已录入的平衡改动" : aug ? "全局数据 · 按胜率/选取综合排序，悬停看效果" : "当前版本 · 按综合表现分档，点击英雄进入攻略";
+  $("#homeSub").textContent = updates ? "数据更新记录与自动抓取的平衡改动" : aug ? "全局数据 · 按胜率/选取综合排序，悬停看效果" : "当前版本 · 按综合表现分档，点击英雄进入攻略";
   $("#homeRoles").hidden = aug || updates;
   $("#homeRarities").hidden = !aug;
   $("#homeTiers").hidden = aug || updates;
