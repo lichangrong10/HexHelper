@@ -64,6 +64,8 @@
   .balance-tag.buff{color:#8fd6ad;border-color:rgba(143,214,173,.35);background:rgba(143,214,173,.06)}
   .balance-tag.adjust{color:#f5d76e;border-color:rgba(245,215,110,.32);background:rgba(245,215,110,.05)}
   .balance-cat{flex:none;font-size:11px;color:var(--mut2);border:1px solid var(--line);border-radius:4px;padding:0 5px;line-height:1.7}
+  .balance-cat.hero{color:#f5d76e;border-color:rgba(245,215,110,.32);background:rgba(245,215,110,.06)}
+  .balance-cat.augment{color:#7fb7ff;border-color:rgba(127,183,255,.32);background:rgba(127,183,255,.06)}
   .balance-name{color:var(--fg2);font-weight:600;flex:none}
   .balance-detail{color:var(--mut2)}
   .update-empty{font-size:13px;line-height:1.7;color:var(--mut2);border:1px dashed var(--line);border-radius:10px;padding:14px 16px}
@@ -1596,7 +1598,7 @@ function renderHomeUpdates(){
           const label = kind === "buff" ? "增强" : kind === "nerf" ? "削弱" : "调整";
           const cat = b.category === "hero" ? "英雄" : b.category === "augment" ? "海克斯" : "";
           return '<div class="balance-row"><span class="balance-tag ' + kind + '">' + label + '</span>' +
-            (cat ? '<span class="balance-cat">' + cat + '</span>' : '') +
+            (cat ? '<span class="balance-cat ' + (b.category === "hero" ? "hero" : "augment") + '">' + cat + '</span>' : '') +
             '<span class="balance-name">' + escapeText(b.name) + '</span>' +
             '<span class="balance-detail">' + escapeText(b.detail) + '</span></div>';
         }).join("") + '</div>'
