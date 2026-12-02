@@ -32,9 +32,9 @@
   .brand .logo img{width:36px;height:36px;display:block}
   .brand b{font-size:15.5px;font-weight:600;letter-spacing:.2px;white-space:nowrap}
   .brand span:not(.logo){font-size:11.5px;color:var(--mut2);white-space:nowrap}
-  .notice-link{display:grid;place-items:center;width:32px;height:32px;flex:none;border:1px solid rgba(201,162,74,.16);border-radius:8px;color:#c9a24a;background:rgba(201,162,74,.04);text-decoration:none;transition:color .15s,background .15s,border-color .15s}
-  .notice-link:hover{color:#f5d76e;background:rgba(245,215,110,.08);border-color:rgba(245,215,110,.25)}
-  .notice-link.active{color:#f5d76e;background:rgba(245,215,110,.08);border-color:rgba(245,215,110,.2)}
+  .notice-link{display:grid;place-items:center;width:32px;height:32px;flex:none;border:1px solid rgba(255,255,255,.1);border-radius:8px;color:#ededed;background:rgba(255,255,255,.03);text-decoration:none;transition:color .15s,background .15s,border-color .15s}
+  .notice-link:hover{color:#fff;background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.22)}
+  .notice-link.active{color:#fff;background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.22)}
   .notice-link svg{width:18px;height:18px;display:block}
   .bar-right{justify-self:end;display:flex;align-items:center;gap:14px;flex:none}
   .ghost{font-size:11.5px;color:var(--mut2);white-space:nowrap}
@@ -1269,6 +1269,17 @@ function pickHero(id){
   render();
 }
 
+function showHomeTab(tab){
+  state.view = "home";
+  state.homeTab = tab;
+  state.searchOpen = false;
+  $("#search").value = "";
+  const suffix = tab === "updates" ? "?tab=updates" : tab === "augments" ? "?tab=augments" : "";
+  try { history.replaceState(null, "", location.pathname + suffix + "#home"); } catch (_) {}
+  render();
+  window.scrollTo({ top: 0, behavior: "auto" });
+}
+
 const BUILDS = (typeof window !== "undefined" && window.HD_BUILDS) ? window.HD_BUILDS : {};
 
 function buildItemIcon(id, name){
@@ -1969,8 +1980,7 @@ $("#homeRoles").addEventListener("click", (e) => {
 $("#homeTabs").addEventListener("click", (e) => {
   const b = e.target.closest("button[data-tab]");
   if (!b) return;
-  state.homeTab = b.dataset.tab;
-  renderHome();
+  showHomeTab(b.dataset.tab);
 });
 $("#homeRarities").addEventListener("click", (e) => {
   const b = e.target.closest("button[data-rarity]");
@@ -1986,6 +1996,16 @@ $("#homeTiers").addEventListener("click", (e) => {
 $("#recentHeroes").addEventListener("click", (e) => {
   const b = e.target.closest(".recent-hero");
   if (b) pickHero(b.dataset.id);
+});
+
+$("#brandHome").addEventListener("click", (e) => {
+  e.preventDefault();
+  showHomeTab("heroes");
+});
+
+$("#noticeLink").addEventListener("click", (e) => {
+  e.preventDefault();
+  showHomeTab("updates");
 });
 
 window.addEventListener("hashchange", () => {
