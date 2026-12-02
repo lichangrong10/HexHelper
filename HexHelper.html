@@ -358,6 +358,7 @@
   .chk input{accent-color:var(--fg);width:13px;height:13px;margin:0}
   .chk:has(input:checked){color:var(--fg2)}
   .count{font-size:11px;color:var(--mut2)}
+  .scope-hint{font-size:10.5px;line-height:1.6;color:var(--mut2);margin:2px 0 8px}
   .chip{font-size:11.5px;padding:2px 9px;border-radius:999px;border:1px solid var(--line);background:none;color:var(--mut);cursor:pointer;line-height:1.6}
   .chip:hover{color:var(--fg);border-color:var(--mut)}
   .chip.on{background:var(--fg);color:var(--bg);border-color:var(--fg)}
@@ -651,6 +652,7 @@
       </div>
       <input id="augFilter" class="aug-filter" type="search" placeholder="筛选海克斯（中文/首字母）" autocomplete="off">
     </div>
+    <div class="scope-hint" id="scopeHint" hidden></div>
 
     <table>
       <thead>
@@ -1723,6 +1725,8 @@ function render(){
   $("#shrink").checked = state.shrink;
   $("#bigSample").checked = state.bigSample;
   $("#rowCount").textContent = "共 " + sorted.length + " 条" + (sc.rows ? " · " + sc.build.name : "");
+  $("#scopeHint").textContent = "当前「跟随流派」只显示该流派有样本的海克斯（全英雄 " + (hero.augments || []).length + " 条）；想看全部请切「全英雄」。";
+  $("#scopeHint").hidden = !sc.rows;
 
   renderSearch();
   renderRoleStats();
