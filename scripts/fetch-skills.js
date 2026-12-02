@@ -61,16 +61,18 @@ function clean(s) {
 
 const PASSIVE_ONLY = new Set(["17:E", "67:W"]);
 const ACTIVE_MARK = /主动(?:效果|部分)?[：:]?|施放时|激活时|再次施放|开启时|使用时|释放时/;
+const REF_RE = /[（(][^）)]*[）)]/g;
 
 function skillParts(desc, id, slot) {
   const text = clean(desc);
   if (!text) return [{ label: "", text: "" }];
   const sentences = text.split(/(?<=[。！？；])\s*/).filter(Boolean);
-  const hasPassive = /被动/.test(text);
-  const hasActive = /主动/.test(text);
+  const detect = text.replace(REF_RE, "");
+  const hasPassive = /被动/.test(detect);
+  const hasActive = /主动/.test(detect);
   let parts;
   if (hasPassive) {
-    const activeAt = sentences.findIndex((s, i) => i > 0 && ACTIVE_MARK.test(s));
+    const activeAt = sentences.findIndex((s, i) => i > 0 && ACTIVE_MARK.test(s.replace(REF_RE, "")));
     if (activeAt > 0) {
       parts = [
         { label: "被动", text: sentences.slice(0, activeAt).join(" ") },
@@ -87,16 +89,19 @@ function skillParts(desc, id, slot) {
     parts = [{ label: "", text }];
   }
   return parts
-    .map((p) => ({
-      label: p.label,
-      text: p.text
-        .replace(/(?:被动|主动)(?:效果|部分)?/g, "")
-        .replace(/^部分[：:]?\s*/, "")
-        .replace(/^(?:施放时|激活时|再次施放时|开启时|使用时|释放时)[，,]?\s*/, "")
-        .replace(/^[：:，,。；\s]+/, "")
-        .replace(/\s+/g, " ")
-        .trim(),
-    }))
+    .map((p) => {
+      let value = p.text;
+      if (p.label) {
+        value = value
+          .replace(/(?:被动|主动)(?:效果|部分)?/g, "")
+          .replace(/^部分[：:]?\s*/, "")
+          .replace(/^(?:施放时|激活时|再次施放时|开启时|使用时|释放时)[，,]?\s*/, "");
+      }
+      return {
+        label: p.label,
+        text: value.replace(/^[：:，,。；\s]+/, "").replace(/\s+/g, " ").trim(),
+      };
+    })
     .filter((p) => p.text);
 }
 
