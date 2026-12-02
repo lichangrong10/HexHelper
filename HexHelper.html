@@ -709,14 +709,14 @@
         <div class="dc-note">仅通过海克斯任务获得，商店买不到。</div>
       </div>
     </details>
-    <details class="hcard rail-panel">
+    <details class="hcard rail-panel" open>
       <summary><span class="rail-title">快速上手</span><span class="rail-sub" id="quickSub">技能</span></summary>
       <div class="rail-body">
         <div id="quickStart"></div>
-        <div class="dc-note">技能说明来自 Data Dragon；玩法提示跟随当前出装流派。</div>
+        <div class="dc-note">技能说明来自 Data Dragon；连招参考来自现有流派提示。</div>
       </div>
     </details>
-    <details class="hcard rail-panel" open>
+    <details class="hcard rail-panel">
       <summary><span class="rail-title">乐队效果</span><span class="rail-sub">13 个</span></summary>
       <div class="rail-body">
         <div class="rail-meta"><a class="ameta-link" href="https://wiki.leagueoflegends.com/en-us/ARAM:_Mayhem#Headliners" target="_blank" rel="noopener">LoL Wiki</a></div>
@@ -1417,12 +1417,27 @@ function renderSpecialItems(){
   }).join("");
 }
 
+function heroCombos(hero){
+  const list = BUILDS[hero.id] || [];
+  const seen = new Set();
+  const out = [];
+  for (const build of list){
+    for (const tip of (build.tips || [])){
+      if (!/[QWER].{0,20}[QWER]/.test(tip)) continue;
+      if (seen.has(tip)) continue;
+      seen.add(tip);
+      out.push(tip);
+      if (out.length >= 2) return out;
+    }
+  }
+  return out;
+}
+
 function renderQuickStart(hero){
   const box = $("#quickStart");
   if (!box) return;
   const skills = SKILLS[String(hero.id)] || null;
-  const build = currentBuild(hero);
-  const tips = (build && Array.isArray(build.tips)) ? build.tips : [];
+  const combos = heroCombos(hero);
   let html = "";
   if (skills && skills.passive){
     html += '<div class="quick-block"><div class="quick-passive"><span class="quick-key">P</span><div class="quick-meta">' +
@@ -1437,13 +1452,13 @@ function renderQuickStart(hero){
       '<div class="quick-desc">' + escapeText(s.desc) + '</div></div></div>'
     ).join("") + '</div>';
   }
-  if (tips.length){
-    html += '<div class="quick-block"><div class="quick-name">当前流派提示' + (build && build.name ? ' · ' + escapeText(build.name) : '') + '</div>' +
-      '<ul class="quick-tips">' + tips.map((t) => '<li>' + escapeText(t) + '</li>').join("") + '</ul></div>';
+  if (combos.length){
+    html += '<div class="quick-block"><div class="quick-name">连招参考</div>' +
+      '<ul class="quick-tips">' + combos.map((t) => '<li>' + escapeText(t) + '</li>').join("") + '</ul></div>';
   }
   box.innerHTML = html || '<div class="dc-note">暂无技能说明。</div>';
   const count = skills ? ((skills.passive ? 1 : 0) + (skills.spells ? skills.spells.length : 0)) : 0;
-  $("#quickSub").textContent = count ? (count + " 技能" + (tips.length ? " · " + tips.length + " 提示" : "")) : (tips.length ? tips.length + " 条提示" : "技能");
+  $("#quickSub").textContent = count ? (count + " 技能" + (combos.length ? " · " + combos.length + " 连招" : "")) : (combos.length ? combos.length + " 连招" : "技能");
 }
 
 function initRailAccordion(){
