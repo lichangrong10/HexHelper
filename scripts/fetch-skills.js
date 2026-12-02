@@ -38,6 +38,13 @@ async function getJson(url) {
   return r.json();
 }
 
+async function getBuffer(url) {
+  const signal = (typeof AbortSignal !== "undefined" && AbortSignal.timeout) ? AbortSignal.timeout(30000) : undefined;
+  const r = await fetch(url, { headers: { "User-Agent": "HexHelper/1.0" }, signal });
+  if (!r.ok) throw new Error("HTTP " + r.status);
+  return Buffer.from(await r.arrayBuffer());
+}
+
 function clean(s) {
   return String(s || "")
     .replace(/<br\s*\/?>/gi, " ")
@@ -71,6 +78,7 @@ function clean(s) {
   }
 
   const out = {};
+  const passiveTasks = [];
   let mapped = 0;
   for (const c of Object.values((full && full.data) || {})) {
     const id = c && c.key != null ? String(c.key) : "";
@@ -85,7 +93,32 @@ function clean(s) {
       passive: c.passive ? { name: clean(c.passive.name), desc: clean(c.passive.description) } : null,
       spells,
     };
+    const iconFile = c.passive && c.passive.image && c.passive.image.full;
+    if (iconFile) {
+      const dest = path.join(ROOT, "icons", "skills", id, "passive.png");
+      if (!fs.existsSync(dest)) {
+        passiveTasks.push({
+          id,
+          dest,
+          src: "https://ddragon.leagueoflegends.com/cdn/" + version + "/img/passive/" + iconFile,
+        });
+      }
+    }
   }
+
+  let got = 0;
+  for (let i = 0; i < passiveTasks.length; i += 8) {
+    await Promise.all(passiveTasks.slice(i, i + 8).map(async (task) => {
+      try {
+        fs.mkdirSync(path.dirname(task.dest), { recursive: true });
+        fs.writeFileSync(task.dest, await getBuffer(task.src));
+        got++;
+      } catch (e) {
+        log("被动图标失败 " + task.id + "：" + (e && e.message ? e.message : e));
+      }
+    }));
+  }
+  if (passiveTasks.length) log("被动图标：新增 " + got + " / " + passiveTasks.length);
 
   const text = "/* 自动生成，请勿手改。技能说明：Data Dragon " + version + "（zh_CN） */\n" +
     "window.HD_SKILLS=" + JSON.stringify(out) + ";\n";

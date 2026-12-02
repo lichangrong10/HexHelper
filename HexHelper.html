@@ -128,6 +128,9 @@
   .quick-block{padding:7px 0;border-top:1px solid rgba(255,255,255,.08)}
   .quick-block:first-child{border-top:0;padding-top:0}
   .quick-passive{display:flex;align-items:flex-start;gap:7px}
+  .quick-passive-icon{position:relative;width:28px;height:28px;flex:none}
+  .quick-passive-icon .quick-ico{position:absolute;inset:0;width:28px;height:28px;z-index:1}
+  .quick-passive-icon .quick-key{position:absolute;inset:0;z-index:0}
   .quick-skill{display:flex;align-items:flex-start;gap:7px;padding:5px 0;border-top:1px solid rgba(255,255,255,.06)}
   .quick-skill:first-child{border-top:0}
   .quick-ico{width:28px;height:28px;border-radius:5px;border:1px solid var(--line);object-fit:cover;flex:none}
@@ -1422,7 +1425,7 @@ function renderQuickStart(hero){
   const skills = SKILLS[String(hero.id)] || null;
   let html = "";
   if (skills && skills.passive){
-    html += '<div class="quick-block"><div class="quick-passive"><span class="quick-key">P</span><div class="quick-meta">' +
+    html += '<div class="quick-block"><div class="quick-passive"><span class="quick-passive-icon"><img class="quick-ico" src="icons/skills/' + hero.id + '/passive.png" alt="" loading="lazy" onerror="this.style.display=\'none\'"><span class="quick-key">P</span></span><div class="quick-meta">' +
       '<div class="quick-name">' + escapeText(skills.passive.name) + '</div>' +
       '<div class="quick-desc">' + escapeText(skills.passive.desc) + '</div></div></div></div>';
   }

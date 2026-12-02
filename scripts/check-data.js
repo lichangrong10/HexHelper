@@ -98,6 +98,11 @@ try {
     if (!fs.existsSync(path.join(icons, "skills", String(id), slot + ".png"))) missSkill++;
   }
   if (missSkill) warn(missSkill + " 个技能图标缺失");
+  let missPassive = 0;
+  for (const id of heroIds) {
+    if (!fs.existsSync(path.join(icons, "skills", String(id), "passive.png"))) missPassive++;
+  }
+  if (missPassive) warn(missPassive + " 个被动图标缺失");
 
   log("[自检] 图标：海克斯 " + augFiles.size + "，装备 " + itemFiles.size + "，技能 " + countPng(path.join(icons, "skills")));
 
