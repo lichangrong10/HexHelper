@@ -146,9 +146,6 @@
   .quick-meta{min-width:0;flex:1}
   .quick-name{display:flex;align-items:center;font-size:13.5px;font-weight:600;color:var(--fg2);line-height:1.5}
   .quick-desc{font-size:12px;line-height:1.7;color:var(--mut);margin-top:4px;word-break:break-word}
-  .quick-desc.clamp{max-height:5.2em;overflow:hidden;mask-image:linear-gradient(to bottom,#000 68%,transparent 100%)}
-  .desc-toggle{margin-top:2px;padding:0;border:0;background:none;color:#d9a441;font-size:11px;cursor:pointer}
-  .desc-toggle:hover{color:#f5d76e}
   .part + .part{margin-top:5px;padding-top:5px;border-top:1px dashed rgba(255,255,255,.08)}
   .part-label{display:inline-block;font-size:10.5px;font-weight:600;line-height:1.6;padding:0 4px;margin-right:5px;border-radius:3px;border:1px solid var(--line);vertical-align:1px}
   .part-label.passive{color:#f5d76e;border-color:rgba(245,215,110,.32);background:rgba(245,215,110,.06)}
@@ -1441,12 +1438,6 @@ function skillDescHtml(s){
   }).join("");
 }
 
-function quickDesc(html, length){
-  const clamp = length > 90;
-  return '<div class="quick-desc' + (clamp ? ' clamp' : '') + '">' + html + '</div>' +
-    (clamp ? '<button class="desc-toggle" type="button">展开</button>' : '');
-}
-
 function renderQuickStart(hero){
   const box = $("#quickStart");
   if (!box) return;
@@ -1455,14 +1446,14 @@ function renderQuickStart(hero){
   if (skills && skills.passive){
     html += '<div class="quick-block"><div class="quick-passive"><span class="quick-passive-icon"><img class="quick-ico" src="icons/skills/' + hero.id + '/passive.png" alt="" loading="lazy" onerror="this.style.display=\'none\'"><span class="quick-key">P</span></span><div class="quick-meta">' +
       '<div class="quick-name">' + escapeText(skills.passive.name) + '<span class="quick-tag">被动</span></div>' +
-      quickDesc(escapeText(skills.passive.desc), (skills.passive.desc || "").length) + '</div></div></div>';
+      '<div class="quick-desc">' + escapeText(skills.passive.desc) + '</div></div></div></div>';
   }
   if (skills && Array.isArray(skills.spells) && skills.spells.length){
     html += '<div class="quick-block">' + skills.spells.map((s) =>
       '<div class="quick-skill">' +
       (s.slot ? '<img class="quick-ico" src="icons/skills/' + hero.id + '/' + s.slot.toLowerCase() + '.png" alt="" loading="lazy" onerror="this.remove()">' : '') +
       '<div class="quick-meta"><div class="quick-name"><span class="quick-slot ' + s.slot.toLowerCase() + '">' + escapeText(s.slot) + '</span>' + escapeText(s.name) + '</div>' +
-      quickDesc(skillDescHtml(s), (s.parts || []).reduce((n, p) => n + (p.text || "").length, 0)) + '</div></div>'
+      '<div class="quick-desc">' + skillDescHtml(s) + '</div></div></div>'
     ).join("") + '</div>';
   }
   box.innerHTML = html || '<div class="dc-note">暂无技能说明。</div>';
@@ -1949,15 +1940,6 @@ $("#homeTiers").addEventListener("click", (e) => {
 $("#recentHeroes").addEventListener("click", (e) => {
   const b = e.target.closest(".recent-hero");
   if (b) pickHero(b.dataset.id);
-});
-
-$("#quickStart").addEventListener("click", (e) => {
-  const b = e.target.closest(".desc-toggle");
-  if (!b) return;
-  const desc = b.previousElementSibling;
-  if (!desc) return;
-  desc.classList.toggle("clamp");
-  b.textContent = desc.classList.contains("clamp") ? "展开" : "收起";
 });
 
 window.addEventListener("hashchange", () => {
