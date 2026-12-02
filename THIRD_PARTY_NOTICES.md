@@ -9,6 +9,7 @@
 - **海斗一图流**：`data/builds.js` 的出装流派、出门装、技能加点等整理自 [haidou.zhishitft.cn](https://haidou.zhishitft.cn) 的公开页面。
 - **海克斯说明**：`data/augment-text.js` 为游戏内海克斯效果说明的整理，版权归 Riot Games。
 - **平衡改动**：`data/announcements.js` 的自动平衡条目解析自 [LoL Wiki](https://wiki.leagueoflegends.com/en-us/ARAM:_Mayhem) 的补丁页 `ARAM: Mayhem` 段落；只截取数值改动并附来源链接，具体以官方公告为准。
+- **英雄技能说明**：`data/hero-skills.js` 的被动与 Q/W/E/R 文本来自 [Data Dragon](https://developer.riotgames.com/docs/lol#data-dragon) 中文 `championFull.json`，仅做截断和展示层整理，版权归 Riot Games。
 
 统计数据是历史对局的关联结果，存在样本偏差，不代表因果，也不保证单场胜负。
 

@@ -12,6 +12,7 @@ HexHelper 是一个个人自用的《英雄联盟》海克斯大乱斗（ARAM Ma
 
 - **首页**：默认「英雄梯度」，可切「英雄梯度 / 海克斯梯度 / 更新公告」；英雄按 T0–T5 分档（T0 = 前 5）、支持按定位筛选；海克斯按全局样本聚合胜率/选取（60/40）分档、支持品质筛选；点英雄进入攻略，点左上角 logo 回首页
 - **更新公告**：首页第三个标签；每次运行「更新数据.bat」自动生成数据更新记录，并抓取 LoL Wiki 补丁页的 `ARAM: Mayhem` 段落，解析英雄/海克斯的明确数值改动；抓不到时只保留数据更新记录，不猜测
+- **快速上手**：攻略页右侧折叠卡，展示被动 + Q/W/E/R 的中文技能说明（Data Dragon 自动生成）和当前出装流派的玩法提示，方便快速认技能
 - **布局**：宽屏三栏：左侧英雄卡（胜率 / 出装流派 / 鞋子 / 召唤师技能 / 技能加点）→ 中间三选一与海克斯排行 → 右侧折叠栏（命运之武器 → 海克斯装备 → 乐队效果，点标题展开/收起）
 - **乐队效果**：每局随机一个头牌乐队，当前版本共 13 个（Bit Rush / Cafe Cuties / Command Line / Debonair Zed / HEARTSTEEL / K/DA / La Ilusión / Maestro / Pentakill / Space Groove / The Bee Band / True Damage / Superfans），英文名后跟同字号中文名
 - **173 个英雄**的海克斯数据：胜率、场次、选取率、相对英雄基准的增量
@@ -65,12 +66,14 @@ data/                   生成数据目录（脚本更新，勿手改）
   destiny.js           AramMeta 命运之武器推荐
   augment-text.js      海克斯效果说明
   announcements.js     更新公告（脚本生成，balance 可手动补录）
+  hero-skills.js       被动与 Q/W/E/R 技能说明（Data Dragon 中文）
 icons/                 图标（champions/ 173 张，skills/ 692 张，augments/ 241 张，items/ 197 张，spells/ 12 张；少数无原画的海克斯用通用图标兜底）
 vendor/                第三方资源（pinyin-pro 拼音库、MiSans 字体，均本地自托管）
 scripts/                数据更新与自检脚本
   update-data.js       数据更新入口（Node 18+）
   fetch-icons.js       图标下载脚本
   fetch-text.js        海克斯说明抓取脚本
+  fetch-skills.js      英雄技能说明抓取脚本
   fetch-balance-notes.js 从 LoL Wiki 补丁页抓取平衡改动
   fetch-builds.js      出装流派抓取脚本
   fetch-ameta.js       AramMeta 提升数据抓取脚本
@@ -85,7 +88,7 @@ _hd_update/            更新缓存（压缩包缓存 3 天，可随时删）
 
 ## 更新数据
 
-1. **本机手动**：双击 `更新数据.bat`。需要 Node 18+；首次会下载约 22MB 数据包并补齐图标，最后跑一遍自检。更新成功后会同步生成 `data/announcements.js`，并尝试抓取本期 LoL Wiki 的平衡改动；首页「更新公告」可直接看到数据更新记录、数据源说明和削弱/增强条目。
+1. **本机手动**：双击 `更新数据.bat`。需要 Node 18+；首次会下载约 22MB 数据包并补齐图标，最后跑一遍自检。更新成功后会同步生成 `data/announcements.js`、`data/hero-skills.js`，并尝试抓取本期 LoL Wiki 的平衡改动；首页「更新公告」可直接看到数据更新记录、数据源说明和削弱/增强条目。
 2. **版本大更新**：先删掉整个 `_hd_update/` 再运行，避免 3 天缓存导致版本号没变；跑完按 `Ctrl+F5` 刷新。
 3. **定时更新（可选）**：把 `更新数据-定时.bat` 加进 Windows 计划任务，见下。
 
@@ -166,6 +169,7 @@ git add -A && git commit -m "update" && git push    # 本地有改动时
 - 命运之武器：AramMeta `destinyItem`（主选/备选及 lift）
 - 英雄头像：CommunityDragon（Riot 官方资源 CDN）
 - 海克斯图标：游戏内美术资源（经 aramgg 图标 CDN 获取；个别缺图用 haidoubang 的图标表补，仍缺则用通用图标兜底）
+- 英雄技能说明：Data Dragon 中文 `championFull.json`（被动与 Q/W/E/R 文本）
 - 统计存在样本偏差，胜率与“是否选它”只是相关关系，不代表因果
 
 ## 版权、隐私与风险

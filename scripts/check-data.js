@@ -54,6 +54,8 @@ try {
   try { destinyData = readJs(path.join(ROOT, "data", "destiny.js"), "HD_DESTINY"); } catch (_) { warn("data/destiny.js 不存在或无法解析，命运之武器会隐藏"); }
   let announcements = null;
   try { announcements = readJs(path.join(ROOT, "data", "announcements.js"), "HD_ANNOUNCEMENTS"); } catch (_) { warn("data/announcements.js 不存在或无法解析，更新公告页会为空"); }
+  let heroSkills = null;
+  try { heroSkills = readJs(path.join(ROOT, "data", "hero-skills.js"), "HD_SKILLS"); } catch (_) { warn("data/hero-skills.js 不存在或无法解析，快速上手会缺少技能说明"); }
 
   const heroIds = data.heroes.map((h) => String(h.i));
   log("[自检] 英雄 " + heroIds.length + "，海克斯 " + Object.keys(data.augs).length + "，流派 " + Object.values(builds).reduce((n, l) => n + l.length, 0));
@@ -131,6 +133,12 @@ try {
     log("[自检] 更新公告 " + annEntries.length + " 期，平衡改动 " + annBalance.length + " 条");
     if (!annEntries.length) warn("更新公告没有任何数据更新记录");
     else if (data.patch && annEntries[0].patch && String(annEntries[0].patch) !== String(data.patch)) warn("更新公告最新期 " + annEntries[0].patch + " 与数据版本 " + data.patch + " 不一致");
+  }
+
+  if (heroSkills) {
+    const skillCount = Object.keys(heroSkills).length;
+    log("[自检] 技能说明 " + skillCount + " 个英雄");
+    if (skillCount < heroIds.length * 0.9) warn("技能说明英雄覆盖不足");
   }
 
   if (!problems && !warns) log("[自检] 全部通过");

@@ -124,6 +124,19 @@
   .special-item{display:flex;align-items:center;gap:7px;margin-top:5px;padding:0}
   .special-item img{width:28px;height:28px;border-radius:6px;border:1px solid var(--line);object-fit:cover;flex:none}
   .special-name{font-size:12px;font-weight:600;color:var(--fg2)}
+  .quick-block{padding:7px 0;border-top:1px solid rgba(255,255,255,.08)}
+  .quick-block:first-child{border-top:0;padding-top:0}
+  .quick-passive{display:flex;align-items:flex-start;gap:7px}
+  .quick-skill{display:flex;align-items:flex-start;gap:7px;padding:5px 0;border-top:1px solid rgba(255,255,255,.06)}
+  .quick-skill:first-child{border-top:0}
+  .quick-ico{width:24px;height:24px;border-radius:5px;border:1px solid var(--line);object-fit:cover;flex:none}
+  .quick-key{width:24px;height:24px;border-radius:5px;border:1px solid var(--line);display:grid;place-items:center;font-size:10px;color:#f5d76e;flex:none}
+  .quick-slot{font-size:10.5px;color:#f5d76e;font-weight:600;margin-right:3px}
+  .quick-meta{min-width:0}
+  .quick-name{font-size:11.5px;font-weight:600;color:var(--fg2);line-height:1.5}
+  .quick-desc{font-size:10.5px;line-height:1.6;color:var(--mut2);margin-top:1px}
+  .quick-tips{margin:3px 0 0 14px;padding:0;color:var(--mut2);font-size:10.5px;line-height:1.7}
+  .quick-tips li{margin:1px 0}
   .special-req{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;margin-top:5px}
   .special-req .req-label{font-size:10px;color:var(--mut2);flex:none}
   .req-item{display:inline-flex;align-items:center;gap:3px;font-size:10px;color:var(--mut2)}
@@ -696,6 +709,13 @@
         <div class="dc-note">仅通过海克斯任务获得，商店买不到。</div>
       </div>
     </details>
+    <details class="hcard rail-panel">
+      <summary><span class="rail-title">快速上手</span><span class="rail-sub" id="quickSub">技能</span></summary>
+      <div class="rail-body">
+        <div id="quickStart"></div>
+        <div class="dc-note">技能说明来自 Data Dragon；玩法提示跟随当前出装流派。</div>
+      </div>
+    </details>
     <details class="hcard rail-panel" open>
       <summary><span class="rail-title">乐队效果</span><span class="rail-sub">13 个</span></summary>
       <div class="rail-body">
@@ -722,6 +742,7 @@
 <script src="data/destiny.js"></script>
 <script src="data/data.js"></script>
 <script src="data/announcements.js"></script>
+<script src="data/hero-skills.js"></script>
 <script>
 "use strict";
 const RARITY_CN = { prismatic: "棱彩", gold: "黄金", silver: "白银" };
@@ -983,6 +1004,7 @@ function currentBuild(hero){
 const AMETA = (typeof window !== "undefined" && window.HD_AMETA) ? window.HD_AMETA : null;
 const BOOTS = (typeof window !== "undefined" && window.HD_BOOTS) ? window.HD_BOOTS : null;
 const DESTINY = (typeof window !== "undefined" && window.HD_DESTINY) ? window.HD_DESTINY : null;
+const SKILLS = (typeof window !== "undefined" && window.HD_SKILLS) ? window.HD_SKILLS : {};
 function amFor(hero, r){
   if (!AMETA || !AMETA.heroes) return null;
   const h = AMETA.heroes[String(hero.id)];
@@ -1395,6 +1417,35 @@ function renderSpecialItems(){
   }).join("");
 }
 
+function renderQuickStart(hero){
+  const box = $("#quickStart");
+  if (!box) return;
+  const skills = SKILLS[String(hero.id)] || null;
+  const build = currentBuild(hero);
+  const tips = (build && Array.isArray(build.tips)) ? build.tips : [];
+  let html = "";
+  if (skills && skills.passive){
+    html += '<div class="quick-block"><div class="quick-passive"><span class="quick-key">P</span><div class="quick-meta">' +
+      '<div class="quick-name">' + escapeText(skills.passive.name) + '</div>' +
+      '<div class="quick-desc">' + escapeText(skills.passive.desc) + '</div></div></div></div>';
+  }
+  if (skills && Array.isArray(skills.spells) && skills.spells.length){
+    html += '<div class="quick-block">' + skills.spells.map((s) =>
+      '<div class="quick-skill">' +
+      (s.slot ? '<img class="quick-ico" src="icons/skills/' + hero.id + '/' + s.slot.toLowerCase() + '.png" alt="" loading="lazy" onerror="this.remove()">' : '') +
+      '<div class="quick-meta"><div class="quick-name"><span class="quick-slot">' + escapeText(s.slot) + '</span>' + escapeText(s.name) + '</div>' +
+      '<div class="quick-desc">' + escapeText(s.desc) + '</div></div></div>'
+    ).join("") + '</div>';
+  }
+  if (tips.length){
+    html += '<div class="quick-block"><div class="quick-name">当前流派提示' + (build && build.name ? ' · ' + escapeText(build.name) : '') + '</div>' +
+      '<ul class="quick-tips">' + tips.map((t) => '<li>' + escapeText(t) + '</li>').join("") + '</ul></div>';
+  }
+  box.innerHTML = html || '<div class="dc-note">暂无技能说明。</div>';
+  const count = skills ? ((skills.passive ? 1 : 0) + (skills.spells ? skills.spells.length : 0)) : 0;
+  $("#quickSub").textContent = count ? (count + " 技能" + (tips.length ? " · " + tips.length + " 提示" : "")) : (tips.length ? tips.length + " 条提示" : "技能");
+}
+
 function initRailAccordion(){
   const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const dur = reduce ? 1 : 300;
@@ -1676,6 +1727,7 @@ function render(){
   ).join("");
 
   renderExtras(hero);
+  renderQuickStart(hero);
   const pickCount = renderPick();
   document.querySelector(".picks").style.display = pickCount ? "none" : "";
 

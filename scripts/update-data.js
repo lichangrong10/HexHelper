@@ -346,6 +346,15 @@ function tierOf(rank, total) {
     log("[说明] 更新失败（不影响数据）：" + e.message);
   }
 
+  // 英雄技能说明（失败不影响数据）
+  try {
+    log("");
+    log("[技能] 更新英雄技能说明 ...");
+    execFileSync(process.execPath, [path.join(SCRIPT_DIR, "fetch-skills.js")], { stdio: "inherit" });
+  } catch (e) {
+    log("[技能] 更新失败（不影响数据）：" + e.message);
+  }
+
   // 出装流派（海斗一图流，失败不影响数据）
   try {
     log("");
