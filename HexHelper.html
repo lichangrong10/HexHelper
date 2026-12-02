@@ -9,8 +9,8 @@
 <style>
   :root{
     --font:"MiSans VF","MiSans","HarmonyOS Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
-    --bg:#0b0b0c; --fg:#ededed; --fg2:#d4d4d4; --mut:#8d8d8d; --mut2:#5f5f5f;
-    --line:#1f1f21; --line2:#161618; --hover:#151517;
+    --bg:#0b0b0c; --fg:#ededed; --fg2:#d4d4d4; --mut:#a3a3a3; --mut2:#7a7a82;
+    --line:#2a2a2e; --line2:#1f1f23; --hover:#1b1b1f;
     --accent:#7aa7ff; --good:#4ade80; --bad:#f87171;
     --gold:#eab308; --silver:#94a3b8; --prismatic:#a78bfa;
     --tile:#1b1b1e; --tile-b:#2a2a2e;
@@ -227,14 +227,14 @@
     opacity:.85;pointer-events:none;z-index:1;
   }
   .top-search .search{
-    width:100%;height:38px;border:1px solid rgba(255,255,255,.08);border-radius:999px;
-    background:#17171a;color:var(--fg);padding:0 66px 0 40px;font-size:14px;outline:none;
+    width:100%;height:38px;border:1px solid rgba(255,255,255,.12);border-radius:999px;
+    background:#141416;color:var(--fg);padding:0 66px 0 40px;font-size:14px;outline:none;
     transition:border-color .15s,background .15s,box-shadow .15s;
   }
-  .top-search .search::placeholder{color:#6c6c73}
-  .top-search .search:hover{border-color:rgba(255,255,255,.16);background:#1b1b1f}
-  .top-search .search:focus{border-color:rgba(255,255,255,.3);background:#1e1e22;box-shadow:0 0 0 3px rgba(255,255,255,.05)}
-  .top-search .kbd{position:absolute;right:10px;top:50%;transform:translateY(-50%);font-size:10px;color:var(--mut2);border:1px solid rgba(255,255,255,.1);border-radius:5px;padding:1px 6px;background:#1d1d21;pointer-events:none}
+  .top-search .search::placeholder{color:#92929b}
+  .top-search .search:hover{border-color:rgba(255,255,255,.22);background:#19191d}
+  .top-search .search:focus{border-color:rgba(255,255,255,.38);background:#1c1c20;box-shadow:0 0 0 3px rgba(255,255,255,.07)}
+  .top-search .kbd{position:absolute;right:10px;top:50%;transform:translateY(-50%);font-size:10px;color:var(--mut2);border:1px solid rgba(255,255,255,.16);border-radius:5px;padding:1px 6px;background:#202024;pointer-events:none}
   .sres{position:absolute;top:calc(100% + 6px);left:0;right:0;background:var(--bg);border:1px solid var(--line);border-radius:8px;box-shadow:0 14px 34px rgba(0,0,0,.20);max-height:320px;overflow:auto;display:none;z-index:60}
   .sres{scrollbar-width:none;-ms-overflow-style:none}
   .sres::-webkit-scrollbar{width:0;height:0;display:none}
