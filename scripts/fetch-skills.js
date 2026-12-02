@@ -51,27 +51,6 @@ function clean(s) {
     .trim();
 }
 
-function coreText(s, max = 130) {
-  const text = clean(s);
-  if (!text) return "";
-  const sentences = text.split(/(?<=[。！？；])\s*/).filter(Boolean);
-  if (!sentences.length) return "";
-  const score = (sentence) => {
-    let n = 0;
-    if (/(叠|层|击飞|眩晕|减速|沉默|魅惑|恐惧|护盾|治疗|位移|突进|闪烁|强化|重置|标记|免疫|不可选中|真实伤害)/.test(sentence)) n += 3;
-    if (/\d/.test(sentence)) n += 1;
-    if (/伤害|控制/.test(sentence)) n += 1;
-    return n;
-  };
-  const first = sentences[0];
-  const extra = sentences.slice(1).sort((a, b) => score(b) - score(a))[0];
-  let out = first;
-  if (extra && score(extra) >= 3 && (out + extra).length <= max - 1) out += " " + extra;
-  out = out.replace(/。 /g, "；").trim();
-  if (out.length > max) out = out.slice(0, max - 1) + "…";
-  return out;
-}
-
 (async () => {
   const data = readWindowVar(DATA_JS, "window.HD_DATA");
   if (!data) { log("没有读到 data/data.js，跳过"); return; }
@@ -100,10 +79,10 @@ function coreText(s, max = 130) {
     const spells = (c.spells || []).slice(0, 4).map((s, i) => ({
       slot: SLOTS[i] || String(i + 1),
       name: clean(s.name),
-      desc: coreText(s.description, 110),
+      desc: clean(s.description),
     }));
     out[id] = {
-      passive: c.passive ? { name: clean(c.passive.name), desc: coreText(c.passive.description, 90) } : null,
+      passive: c.passive ? { name: clean(c.passive.name), desc: clean(c.passive.description) } : null,
       spells,
     };
   }
