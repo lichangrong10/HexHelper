@@ -26,12 +26,15 @@
     gap:16px;padding:0 20px;border-bottom:1px solid rgba(255,255,255,.07);
     background:rgba(11,11,12,.88);backdrop-filter:blur(12px);
   }
-  .bar-left{display:flex;align-items:center;gap:9px;justify-self:start;min-width:0}
+  .bar-left{display:flex;align-items:center;gap:6px;justify-self:start;min-width:0}
   .brand{display:flex;align-items:center;gap:8px;min-width:0;text-decoration:none;color:inherit;cursor:pointer}
   .brand .logo{display:grid;place-items:center;width:36px;height:36px;flex:none;color:var(--mut)}
   .brand .logo img{width:36px;height:36px;display:block}
   .brand b{font-size:15.5px;font-weight:600;letter-spacing:.2px;white-space:nowrap}
   .brand span:not(.logo){font-size:11.5px;color:var(--mut2);white-space:nowrap}
+  .home-link{display:inline-flex;align-items:center;height:28px;margin-left:18px;padding:0 8px;border-radius:6px;color:var(--fg2);font-size:12px;text-decoration:none;transition:color .15s,background .15s}
+  .home-link:hover{color:#fff;background:rgba(255,255,255,.06)}
+  .home-link.active{color:#fff;background:rgba(255,255,255,.06)}
   .notice-link{display:grid;place-items:center;width:32px;height:32px;flex:none;border:1px solid rgba(255,255,255,.1);border-radius:8px;color:#ededed;background:rgba(255,255,255,.03);text-decoration:none;transition:color .15s,background .15s,border-color .15s}
   .notice-link:hover{color:#fff;background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.22)}
   .notice-link.active{color:#fff;background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.22)}
@@ -564,6 +567,7 @@
       <span class="logo" aria-hidden="true"><img src="hextech_icon.svg" alt=""></span>
       <b>HexHelper</b>
     </a>
+    <a class="home-link" id="homeLink" href="#home">首页</a>
     <a class="notice-link" id="noticeLink" href="?tab=updates#home" title="更新公告" aria-label="更新公告">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"></path>
@@ -1761,6 +1765,7 @@ function render(){
   $("#homeView").hidden = !home;
   $("#guideView").hidden = home;
   $("#noticeLink").classList.toggle("active", home && state.homeTab === "updates");
+  $("#homeLink").classList.toggle("active", home && state.homeTab !== "updates");
   if (home){
     renderHome();
     renderSearch();
@@ -1999,6 +2004,11 @@ $("#recentHeroes").addEventListener("click", (e) => {
 });
 
 $("#brandHome").addEventListener("click", (e) => {
+  e.preventDefault();
+  showHomeTab("heroes");
+});
+
+$("#homeLink").addEventListener("click", (e) => {
   e.preventDefault();
   showHomeTab("heroes");
 });
