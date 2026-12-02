@@ -125,21 +125,29 @@
   .special-item{display:flex;align-items:center;gap:7px;margin-top:5px;padding:0}
   .special-item img{width:32px;height:32px;border-radius:6px;border:1px solid var(--line);object-fit:cover;flex:none}
   .special-name{font-size:13.5px;font-weight:600;color:var(--fg2)}
-  .quick-block{padding:7px 0;border-top:1px solid rgba(255,255,255,.08)}
+  .quick-panel .rail-body{padding:10px 12px 12px}
+  .quick-block{padding:9px 0;border-top:1px solid rgba(255,255,255,.08)}
   .quick-block:first-child{border-top:0;padding-top:0}
-  .quick-passive{display:flex;align-items:flex-start;gap:7px}
-  .quick-passive-icon{position:relative;width:28px;height:28px;flex:none}
-  .quick-passive-icon .quick-ico{position:absolute;inset:0;width:28px;height:28px;z-index:1}
-  .quick-passive-icon .quick-key{position:absolute;inset:0;z-index:0}
-  .quick-skill{display:flex;align-items:flex-start;gap:7px;padding:5px 0;border-top:1px solid rgba(255,255,255,.06)}
+  .quick-passive{display:flex;align-items:flex-start;gap:9px;padding:9px;border:1px solid rgba(245,215,110,.16);border-radius:9px;background:linear-gradient(135deg,rgba(245,215,110,.07),rgba(245,215,110,.015))}
+  .quick-passive-icon{position:relative;width:34px;height:34px;flex:none}
+  .quick-passive-icon .quick-ico{position:absolute;inset:0;width:34px;height:34px;z-index:1;border-radius:7px}
+  .quick-passive-icon .quick-key{position:absolute;inset:0;z-index:0;width:34px;height:34px;font-size:13px}
+  .quick-skill{display:flex;align-items:flex-start;gap:8px;padding:8px 6px;border-top:1px solid rgba(255,255,255,.06);border-radius:8px;transition:background .15s}
   .quick-skill:first-child{border-top:0}
-  .quick-ico{width:28px;height:28px;border-radius:5px;border:1px solid var(--line);object-fit:cover;flex:none}
+  .quick-skill:hover{background:rgba(255,255,255,.025)}
+  .quick-ico{width:32px;height:32px;border-radius:7px;border:1px solid var(--line);object-fit:cover;flex:none}
   .quick-key{width:28px;height:28px;border-radius:5px;border:1px solid var(--line);display:grid;place-items:center;font-size:12px;color:#f5d76e;flex:none}
-  .quick-slot{font-size:12px;color:#f5d76e;font-weight:600;margin-right:3px}
-  .quick-meta{min-width:0}
-  .quick-name{font-size:13px;font-weight:600;color:var(--fg2);line-height:1.5}
-  .quick-desc{font-size:12px;line-height:1.6;color:var(--mut2);margin-top:1px}
-  .part-label{display:inline-block;font-size:10.5px;font-weight:600;line-height:1.6;padding:0 4px;margin-right:3px;border-radius:3px;border:1px solid var(--line)}
+  .quick-slot{display:inline-grid;place-items:center;min-width:21px;height:21px;padding:0 4px;margin-right:6px;border:1px solid var(--line);border-radius:4px;font-size:10.5px;font-weight:700;line-height:1;flex:none}
+  .quick-slot.q{color:#7fb7ff;border-color:rgba(127,183,255,.32);background:rgba(127,183,255,.06)}
+  .quick-slot.w{color:#8fd6ad;border-color:rgba(143,214,173,.32);background:rgba(143,214,173,.06)}
+  .quick-slot.e{color:#f5d76e;border-color:rgba(245,215,110,.32);background:rgba(245,215,110,.06)}
+  .quick-slot.r{color:#ff9a9a;border-color:rgba(255,154,154,.32);background:rgba(255,154,154,.06)}
+  .quick-tag{display:inline-block;margin-left:7px;padding:0 4px;border:1px solid rgba(245,215,110,.32);border-radius:4px;font-size:9.5px;color:#f5d76e;line-height:1.6;font-weight:600;vertical-align:1px}
+  .quick-meta{min-width:0;flex:1}
+  .quick-name{display:flex;align-items:center;font-size:13.5px;font-weight:600;color:var(--fg2);line-height:1.5}
+  .quick-desc{font-size:12px;line-height:1.7;color:var(--mut);margin-top:4px;word-break:break-word}
+  .part + .part{margin-top:5px;padding-top:5px;border-top:1px dashed rgba(255,255,255,.08)}
+  .part-label{display:inline-block;font-size:10.5px;font-weight:600;line-height:1.6;padding:0 4px;margin-right:5px;border-radius:3px;border:1px solid var(--line);vertical-align:1px}
   .part-label.passive{color:#f5d76e;border-color:rgba(245,215,110,.32);background:rgba(245,215,110,.06)}
   .part-label.active{color:#7fb7ff;border-color:rgba(127,183,255,.32);background:rgba(127,183,255,.06)}
   .special-req{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;margin-top:5px}
@@ -714,7 +722,7 @@
         <div class="dc-note">仅通过海克斯任务获得，商店买不到。</div>
       </div>
     </details>
-    <details class="hcard rail-panel" open>
+    <details class="hcard rail-panel quick-panel" open>
       <summary><span class="rail-title">技能介绍</span><span class="rail-sub" id="quickSub">技能</span></summary>
       <div class="rail-body">
         <div id="quickStart"></div>
@@ -1426,8 +1434,8 @@ function skillDescHtml(s){
   const parts = (Array.isArray(s.parts) && s.parts.length) ? s.parts : [{ label: "", text: s.desc || "" }];
   return parts.map((p) => {
     const cls = p.label === "被动" ? "passive" : p.label === "主动" ? "active" : "";
-    return (cls ? '<span class="part-label ' + cls + '">' + p.label + '</span>' : "") + escapeText(p.text);
-  }).join("<br>");
+    return '<div class="part">' + (cls ? '<span class="part-label ' + cls + '">' + p.label + '</span>' : "") + escapeText(p.text) + '</div>';
+  }).join("");
 }
 
 function renderQuickStart(hero){
@@ -1437,14 +1445,14 @@ function renderQuickStart(hero){
   let html = "";
   if (skills && skills.passive){
     html += '<div class="quick-block"><div class="quick-passive"><span class="quick-passive-icon"><img class="quick-ico" src="icons/skills/' + hero.id + '/passive.png" alt="" loading="lazy" onerror="this.style.display=\'none\'"><span class="quick-key">P</span></span><div class="quick-meta">' +
-      '<div class="quick-name">' + escapeText(skills.passive.name) + '</div>' +
+      '<div class="quick-name">' + escapeText(skills.passive.name) + '<span class="quick-tag">被动</span></div>' +
       '<div class="quick-desc">' + escapeText(skills.passive.desc) + '</div></div></div></div>';
   }
   if (skills && Array.isArray(skills.spells) && skills.spells.length){
     html += '<div class="quick-block">' + skills.spells.map((s) =>
       '<div class="quick-skill">' +
       (s.slot ? '<img class="quick-ico" src="icons/skills/' + hero.id + '/' + s.slot.toLowerCase() + '.png" alt="" loading="lazy" onerror="this.remove()">' : '') +
-      '<div class="quick-meta"><div class="quick-name"><span class="quick-slot">' + escapeText(s.slot) + '</span>' + escapeText(s.name) + '</div>' +
+      '<div class="quick-meta"><div class="quick-name"><span class="quick-slot ' + s.slot.toLowerCase() + '">' + escapeText(s.slot) + '</span>' + escapeText(s.name) + '</div>' +
       '<div class="quick-desc">' + skillDescHtml(s) + '</div></div></div>'
     ).join("") + '</div>';
   }
