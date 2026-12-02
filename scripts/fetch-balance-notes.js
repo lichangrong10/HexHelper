@@ -261,17 +261,25 @@ async function getAugmentMap() {
     }
     const key = normName(group.raw);
     let name = group.raw;
+    let iconId = "";
     if (category === "hero") {
       const id = championMap.get(key);
-      if (id && heroName.get(id)) name = heroName.get(id);
+      if (id) {
+        iconId = String(id);
+        if (heroName.get(id)) name = heroName.get(id);
+      }
     } else {
       const id = augmentMap.get(key);
-      if (id && augName.get(id)) name = augName.get(id);
+      if (id) {
+        iconId = String(id);
+        if (augName.get(id)) name = augName.get(id);
+      }
     }
     items.push({
       patch: String(data.patch),
       sourcePatch: page.title.replace(/^V/, ""),
       category,
+      id: iconId,
       name,
       change: mergeChange(dirs),
       detail: parts.join("；"),

@@ -56,18 +56,30 @@
   .update-change.remove{color:#e9a0a0;border-color:rgba(233,160,160,.28);background:rgba(233,160,160,.06)}
   .update-note{font-size:13px;line-height:1.7;color:var(--mut2);margin-top:10px;padding-left:9px;border-left:2px solid rgba(217,164,65,.35);white-space:pre-wrap}
   .update-source{display:inline-block;margin-top:10px;font-size:12px;color:var(--mut2)}
-  .update-balance{margin-top:12px;padding-top:10px;border-top:1px solid rgba(255,255,255,.08);display:grid;gap:6px}
+  .update-balance{margin-top:12px;padding-top:10px;border-top:1px solid rgba(255,255,255,.08)}
   .update-balance-head{font-size:12px;color:var(--mut2);letter-spacing:.3px}
-  .balance-row{display:flex;align-items:flex-start;gap:7px;font-size:13px;line-height:1.6}
+  .balance-groups{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:9px}
+  .balance-groups.single{grid-template-columns:1fr}
+  .balance-group{border:1px solid var(--line);border-radius:9px;padding:10px 12px;background:rgba(255,255,255,.012)}
+  .balance-group.balance-hero{border-color:rgba(245,215,110,.2)}
+  .balance-group.balance-augment{border-color:rgba(127,183,255,.2)}
+  .balance-group-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-size:13px;font-weight:600;color:var(--fg2);margin-bottom:3px}
+  .balance-group-head em{font-style:normal;font-size:11px;font-weight:400;color:var(--mut2)}
+  .balance-sub-head{font-size:11px;color:var(--mut2);margin:7px 0 3px;letter-spacing:.3px}
   .balance-tag{flex:none;font-size:11px;border:1px solid;border-radius:4px;padding:0 5px;line-height:1.7}
   .balance-tag.nerf{color:#ffa3a3;border-color:rgba(255,163,163,.35);background:rgba(255,163,163,.06)}
   .balance-tag.buff{color:#8fd6ad;border-color:rgba(143,214,173,.35);background:rgba(143,214,173,.06)}
   .balance-tag.adjust{color:#f5d76e;border-color:rgba(245,215,110,.32);background:rgba(245,215,110,.05)}
-  .balance-cat{flex:none;font-size:11px;color:var(--mut2);border:1px solid var(--line);border-radius:4px;padding:0 5px;line-height:1.7}
-  .balance-cat.hero{color:#f5d76e;border-color:rgba(245,215,110,.32);background:rgba(245,215,110,.06)}
-  .balance-cat.augment{color:#7fb7ff;border-color:rgba(127,183,255,.32);background:rgba(127,183,255,.06)}
+  .balance-row{display:flex;align-items:flex-start;gap:6px;font-size:13px;line-height:1.6}
+  .balance-row + .balance-row{margin-top:5px}
+  .balance-icon{position:relative;width:30px;height:30px;flex:none;border:1px solid var(--line);border-radius:6px;background:var(--tile);overflow:hidden}
+  .balance-icon img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:6px;z-index:1}
+  .balance-icon i{position:absolute;inset:0;display:grid;place-items:center;font-style:normal;font-size:11px;color:var(--mut2);z-index:0}
   .balance-name{color:var(--fg2);font-weight:600;flex:none}
-  .balance-detail{color:var(--mut2)}
+  .balance-detail{color:var(--mut2);min-width:0;word-break:break-word}
+  @media (max-width:900px){
+    .balance-groups{grid-template-columns:1fr}
+  }
   .update-empty{font-size:13px;line-height:1.7;color:var(--mut2);border:1px dashed var(--line);border-radius:10px;padding:14px 16px}
   .balance-empty{font-size:13px;color:var(--mut2);line-height:1.6;padding:4px 0}
   .home-hero .rd{width:5px;height:5px;border-radius:50%;flex:none}
@@ -1660,16 +1672,37 @@ function renderHomeUpdates(){
     const bal = balances.filter((b) => String(b.patch) === String(e.patch));
     const wiki = bal.find((b) => b.sourceUrl);
     const balHead = '平衡改动' + (wiki && wiki.sourcePatch ? ' · <a href="' + escapeText(wiki.sourceUrl) + '" target="_blank" rel="noopener">LoL Wiki ' + escapeText(wiki.sourcePatch) + '</a>' : '');
+    const balanceRow = (b) => {
+      const kind = b.change === "buff" ? "buff" : b.change === "nerf" ? "nerf" : "adjust";
+      const label = kind === "buff" ? "增强" : kind === "nerf" ? "削弱" : "调整";
+      const src = b.id ? (b.category === "hero" ? "icons/champions/" : "icons/augments/") + b.id + ".png" : "";
+      return '<div class="balance-row"><span class="balance-icon">' +
+        (src ? '<img src="' + src + '" alt="" loading="lazy" onerror="this.remove()">' : '') +
+        '<i>' + escapeText((b.name || "?").slice(0, 1)) + '</i></span>' +
+        '<span class="balance-tag ' + kind + '">' + label + '</span>' +
+        '<span class="balance-name">' + escapeText(b.name) + '</span>' +
+        '<span class="balance-detail">' + escapeText(b.detail) + '</span></div>';
+    };
+    const balanceGroup = (category, label) => {
+      const list = bal.filter((b) => b.category === category);
+      if (!list.length) return "";
+      const buffs = list.filter((b) => b.change === "buff");
+      const nerfs = list.filter((b) => b.change === "nerf");
+      const adjusts = list.filter((b) => b.change !== "buff" && b.change !== "nerf");
+      const count = [
+        buffs.length ? "增强 " + buffs.length : "",
+        nerfs.length ? "削弱 " + nerfs.length : "",
+        adjusts.length ? "调整 " + adjusts.length : "",
+      ].filter(Boolean).join(" · ");
+      const sections = [];
+      if (buffs.length) sections.push('<div class="balance-sub-head">增强</div>' + buffs.map(balanceRow).join(""));
+      if (nerfs.length) sections.push('<div class="balance-sub-head">削弱</div>' + nerfs.map(balanceRow).join(""));
+      if (adjusts.length) sections.push('<div class="balance-sub-head">调整</div>' + adjusts.map(balanceRow).join(""));
+      return '<section class="balance-group balance-' + category + '"><div class="balance-group-head"><span>' + label + '</span><em>' + count + '</em></div>' + sections.join("") + '</section>';
+    };
+    const groups = [balanceGroup("hero", "英雄"), balanceGroup("augment", "海克斯")].filter(Boolean);
     const balHtml = bal.length
-      ? '<div class="update-balance"><div class="update-balance-head">' + balHead + '</div>' + bal.map((b) => {
-          const kind = b.change === "buff" ? "buff" : b.change === "nerf" ? "nerf" : "adjust";
-          const label = kind === "buff" ? "增强" : kind === "nerf" ? "削弱" : "调整";
-          const cat = b.category === "hero" ? "英雄" : b.category === "augment" ? "海克斯" : "";
-          return '<div class="balance-row"><span class="balance-tag ' + kind + '">' + label + '</span>' +
-            (cat ? '<span class="balance-cat ' + (b.category === "hero" ? "hero" : "augment") + '">' + cat + '</span>' : '') +
-            '<span class="balance-name">' + escapeText(b.name) + '</span>' +
-            '<span class="balance-detail">' + escapeText(b.detail) + '</span></div>';
-        }).join("") + '</div>'
+      ? '<div class="update-balance"><div class="update-balance-head">' + balHead + '</div><div class="balance-groups' + (groups.length < 2 ? ' single' : '') + '">' + groups.join("") + '</div></div>'
       : '<div class="update-balance"><div class="update-balance-head">' + balHead + '</div><div class="balance-empty">本期未抓取到 Wiki 平衡改动，可查看数据源说明。</div></div>';
     return '<article class="update-card">' +
       '<div class="update-head"><div><div class="update-kicker">数据更新</div><div class="update-title">' + escapeText(e.title || ("数据更新：" + e.patch)) + '</div></div>' +
