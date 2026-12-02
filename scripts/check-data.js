@@ -55,7 +55,7 @@ try {
   let announcements = null;
   try { announcements = readJs(path.join(ROOT, "data", "announcements.js"), "HD_ANNOUNCEMENTS"); } catch (_) { warn("data/announcements.js 不存在或无法解析，更新公告页会为空"); }
   let heroSkills = null;
-  try { heroSkills = readJs(path.join(ROOT, "data", "hero-skills.js"), "HD_SKILLS"); } catch (_) { warn("data/hero-skills.js 不存在或无法解析，快速上手会缺少技能说明"); }
+  try { heroSkills = readJs(path.join(ROOT, "data", "hero-skills.js"), "HD_SKILLS"); } catch (_) { warn("data/hero-skills.js 不存在或无法解析，技能介绍会缺少技能说明"); }
 
   const heroIds = data.heroes.map((h) => String(h.i));
   log("[自检] 英雄 " + heroIds.length + "，海克斯 " + Object.keys(data.augs).length + "，流派 " + Object.values(builds).reduce((n, l) => n + l.length, 0));
