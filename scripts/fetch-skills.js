@@ -60,6 +60,7 @@ function clean(s) {
 }
 
 const PASSIVE_ONLY = new Set(["17:E", "67:W"]);
+const ACTIVE_MARK = /主动(?:效果|部分)?[：:]?|施放时|激活时|再次施放|开启时|使用时|释放时/;
 
 function skillParts(desc, id, slot) {
   const text = clean(desc);
@@ -68,14 +69,16 @@ function skillParts(desc, id, slot) {
   const hasPassive = /被动/.test(text);
   const hasActive = /主动/.test(text);
   let parts;
-  if (hasPassive && hasActive) {
-    const activeAt = sentences.findIndex((s) => /主动/.test(s));
-    parts = [
-      { label: "被动", text: sentences.slice(0, activeAt).join(" ") },
-      { label: "主动", text: sentences.slice(activeAt).join(" ") },
-    ];
-  } else if (hasPassive) {
-    parts = [{ label: "被动", text }];
+  if (hasPassive) {
+    const activeAt = sentences.findIndex((s, i) => i > 0 && ACTIVE_MARK.test(s));
+    if (activeAt > 0) {
+      parts = [
+        { label: "被动", text: sentences.slice(0, activeAt).join(" ") },
+        { label: "主动", text: sentences.slice(activeAt).join(" ") },
+      ];
+    } else {
+      parts = [{ label: "被动", text }];
+    }
   } else if (hasActive) {
     parts = [{ label: "主动", text }];
   } else if (PASSIVE_ONLY.has(id + ":" + slot)) {
@@ -86,7 +89,13 @@ function skillParts(desc, id, slot) {
   return parts
     .map((p) => ({
       label: p.label,
-      text: p.text.replace(/(?:被动|主动)(?:效果)?/g, "").replace(/^[，,。；\s]+/, "").trim(),
+      text: p.text
+        .replace(/(?:被动|主动)(?:效果|部分)?/g, "")
+        .replace(/^部分[：:]?\s*/, "")
+        .replace(/^(?:施放时|激活时|再次施放时|开启时|使用时|释放时)[，,]?\s*/, "")
+        .replace(/^[：:，,。；\s]+/, "")
+        .replace(/\s+/g, " ")
+        .trim(),
     }))
     .filter((p) => p.text);
 }
