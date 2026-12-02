@@ -136,8 +136,6 @@
   .quick-meta{min-width:0}
   .quick-name{font-size:13px;font-weight:600;color:var(--fg2);line-height:1.5}
   .quick-desc{font-size:12px;line-height:1.6;color:var(--mut2);margin-top:1px}
-  .quick-tips{margin:4px 0 0 16px;padding:0;color:var(--mut2);font-size:12px;line-height:1.7}
-  .quick-tips li{margin:1px 0}
   .special-req{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;margin-top:5px}
   .special-req .req-label{font-size:11.5px;color:var(--mut2);flex:none}
   .req-item{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;color:var(--mut2)}
@@ -714,7 +712,7 @@
       <summary><span class="rail-title">快速上手</span><span class="rail-sub" id="quickSub">技能</span></summary>
       <div class="rail-body">
         <div id="quickStart"></div>
-        <div class="dc-note">技能说明来自 Data Dragon；连招参考来自现有流派提示。</div>
+        <div class="dc-note">技能说明来自 Data Dragon。</div>
       </div>
     </details>
     <details class="hcard rail-panel">
@@ -1418,27 +1416,10 @@ function renderSpecialItems(){
   }).join("");
 }
 
-function heroCombos(hero){
-  const list = BUILDS[hero.id] || [];
-  const seen = new Set();
-  const out = [];
-  for (const build of list){
-    for (const tip of (build.tips || [])){
-      if (!/[QWER].{0,20}[QWER]/.test(tip)) continue;
-      if (seen.has(tip)) continue;
-      seen.add(tip);
-      out.push(tip);
-      if (out.length >= 2) return out;
-    }
-  }
-  return out;
-}
-
 function renderQuickStart(hero){
   const box = $("#quickStart");
   if (!box) return;
   const skills = SKILLS[String(hero.id)] || null;
-  const combos = heroCombos(hero);
   let html = "";
   if (skills && skills.passive){
     html += '<div class="quick-block"><div class="quick-passive"><span class="quick-key">P</span><div class="quick-meta">' +
@@ -1453,13 +1434,9 @@ function renderQuickStart(hero){
       '<div class="quick-desc">' + escapeText(s.desc) + '</div></div></div>'
     ).join("") + '</div>';
   }
-  if (combos.length){
-    html += '<div class="quick-block"><div class="quick-name">连招参考</div>' +
-      '<ul class="quick-tips">' + combos.map((t) => '<li>' + escapeText(t) + '</li>').join("") + '</ul></div>';
-  }
   box.innerHTML = html || '<div class="dc-note">暂无技能说明。</div>';
   const count = skills ? ((skills.passive ? 1 : 0) + (skills.spells ? skills.spells.length : 0)) : 0;
-  $("#quickSub").textContent = count ? (count + " 技能" + (combos.length ? " · " + combos.length + " 连招" : "")) : (combos.length ? combos.length + " 连招" : "技能");
+  $("#quickSub").textContent = count ? count + " 技能" : "技能";
 }
 
 function initRailAccordion(){
