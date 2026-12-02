@@ -54,8 +54,41 @@ function clean(s) {
     .replace(/&quot;/g, '"')
     .replace(/&#39;/g, "'")
     .replace(/\{\{[^}]+\}\}/g, "")
+    .replace(/%i:[^%]+%/g, "")
     .replace(/\s+/g, " ")
     .trim();
+}
+
+const PASSIVE_ONLY = new Set(["17:E", "67:W"]);
+
+function skillParts(desc, id, slot) {
+  const text = clean(desc);
+  if (!text) return [{ label: "", text: "" }];
+  const sentences = text.split(/(?<=[。！？；])\s*/).filter(Boolean);
+  const hasPassive = /被动/.test(text);
+  const hasActive = /主动/.test(text);
+  let parts;
+  if (hasPassive && hasActive) {
+    const activeAt = sentences.findIndex((s) => /主动/.test(s));
+    parts = [
+      { label: "被动", text: sentences.slice(0, activeAt).join(" ") },
+      { label: "主动", text: sentences.slice(activeAt).join(" ") },
+    ];
+  } else if (hasPassive) {
+    parts = [{ label: "被动", text }];
+  } else if (hasActive) {
+    parts = [{ label: "主动", text }];
+  } else if (PASSIVE_ONLY.has(id + ":" + slot)) {
+    parts = [{ label: "被动", text }];
+  } else {
+    parts = [{ label: "", text }];
+  }
+  return parts
+    .map((p) => ({
+      label: p.label,
+      text: p.text.replace(/(?:被动|主动)(?:效果)?/g, "").replace(/^[，,。；\s]+/, "").trim(),
+    }))
+    .filter((p) => p.text);
 }
 
 (async () => {
@@ -88,6 +121,7 @@ function clean(s) {
       slot: SLOTS[i] || String(i + 1),
       name: clean(s.name),
       desc: clean(s.description),
+      parts: skillParts(s.description, id, SLOTS[i] || String(i + 1)),
     }));
     out[id] = {
       passive: c.passive ? { name: clean(c.passive.name), desc: clean(c.passive.description) } : null,

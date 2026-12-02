@@ -139,6 +139,9 @@
   .quick-meta{min-width:0}
   .quick-name{font-size:13px;font-weight:600;color:var(--fg2);line-height:1.5}
   .quick-desc{font-size:12px;line-height:1.6;color:var(--mut2);margin-top:1px}
+  .part-label{display:inline-block;font-size:10.5px;font-weight:600;line-height:1.6;padding:0 4px;margin-right:3px;border-radius:3px;border:1px solid var(--line)}
+  .part-label.passive{color:#f5d76e;border-color:rgba(245,215,110,.32);background:rgba(245,215,110,.06)}
+  .part-label.active{color:#7fb7ff;border-color:rgba(127,183,255,.32);background:rgba(127,183,255,.06)}
   .special-req{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;margin-top:5px}
   .special-req .req-label{font-size:11.5px;color:var(--mut2);flex:none}
   .req-item{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;color:var(--mut2)}
@@ -1419,6 +1422,14 @@ function renderSpecialItems(){
   }).join("");
 }
 
+function skillDescHtml(s){
+  const parts = (Array.isArray(s.parts) && s.parts.length) ? s.parts : [{ label: "", text: s.desc || "" }];
+  return parts.map((p) => {
+    const cls = p.label === "被动" ? "passive" : p.label === "主动" ? "active" : "";
+    return (cls ? '<span class="part-label ' + cls + '">' + p.label + '</span>' : "") + escapeText(p.text);
+  }).join("<br>");
+}
+
 function renderQuickStart(hero){
   const box = $("#quickStart");
   if (!box) return;
@@ -1434,7 +1445,7 @@ function renderQuickStart(hero){
       '<div class="quick-skill">' +
       (s.slot ? '<img class="quick-ico" src="icons/skills/' + hero.id + '/' + s.slot.toLowerCase() + '.png" alt="" loading="lazy" onerror="this.remove()">' : '') +
       '<div class="quick-meta"><div class="quick-name"><span class="quick-slot">' + escapeText(s.slot) + '</span>' + escapeText(s.name) + '</div>' +
-      '<div class="quick-desc">' + escapeText(s.desc) + '</div></div></div>'
+      '<div class="quick-desc">' + skillDescHtml(s) + '</div></div></div>'
     ).join("") + '</div>';
   }
   box.innerHTML = html || '<div class="dc-note">暂无技能说明。</div>';
