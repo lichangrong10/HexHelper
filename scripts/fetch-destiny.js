@@ -18,6 +18,30 @@ const URL = "https://arammeta.com/api/tier-list.json";
 const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) HaidouHelper/1.0";
 const log = (...a) => console.log(...a);
 
+// 人工指定替换命运之武器里的推荐装备（保持原推荐的 lift 数据）
+const ITEM_OVERRIDES = new Map([
+  [6333, { id: 6695, name: "巨蛇之牙" }],
+  [3089, { id: 4645, name: "影焰" }],
+  [3085, { id: 3032, name: "育恩塔尔荒野箭" }],
+]);
+
+function applyItemOverrides(heroes, roles) {
+  const swap = (id, name) => {
+    const next = ITEM_OVERRIDES.get(Number(id));
+    return next ? [next.id, next.name] : [id, name];
+  };
+  for (const row of Object.values(heroes || {})) {
+    if (!Array.isArray(row)) continue;
+    [row[0], row[1]] = swap(row[0], row[1]);
+    if (row[3]) [row[3], row[4]] = swap(row[3], row[4]);
+  }
+  for (const role of Object.values(roles || {})) {
+    for (const item of role.items || []) {
+      [item.id, item.name] = swap(item.id, item.name);
+    }
+  }
+}
+
 function readData() {
   const txt = fs.readFileSync(DATA_JS, "utf8");
   const i = txt.indexOf("window.HD_DATA=");
@@ -127,6 +151,7 @@ async function get(url, retries = 2) {
   }
 
   const payload = { patch, updated: new Date().toISOString(), source: "AramMeta", heroes, roles, heroRoles };
+  applyItemOverrides(payload.heroes, payload.roles);
   fs.writeFileSync(
     OUT,
     "/* Data: AramMeta (https://arammeta.com) · 命运之武器推荐 */\n" +
