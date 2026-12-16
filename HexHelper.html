@@ -48,7 +48,7 @@
   .home-count{font-size:11px;color:var(--mut2)}
   .home-roles{margin:2px 0 18px}
   .home-tabs{margin:0 0 10px}
-  .update-list{display:grid;gap:12px;margin-top:14px}
+  .update-list{display:grid;gap:16px;margin-top:14px}
   .update-card{background:var(--tile);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
   .update-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
   .update-kicker{font-size:11.5px;color:#d9a441;letter-spacing:.5px}
@@ -59,6 +59,16 @@
   .update-change{font-size:12px;line-height:1.5;color:var(--mut);border:1px solid var(--line);border-radius:999px;padding:2px 8px}
   .update-change.add{color:#8fd6ad;border-color:rgba(143,214,173,.28);background:rgba(143,214,173,.06)}
   .update-change.remove{color:#e9a0a0;border-color:rgba(233,160,160,.28);background:rgba(233,160,160,.06)}
+  .update-new-augs{display:grid;gap:8px;margin-top:10px}
+  .update-new-aug{display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:rgba(255,255,255,.015)}
+  .update-new-aug > img{width:40px;height:40px;border-radius:8px;object-fit:cover;flex:none;background:var(--bg)}
+  .update-new-aug-body{min-width:0}
+  .update-new-aug-head{display:flex;align-items:center;gap:6px;font-size:13.5px;font-weight:600;color:var(--fg2)}
+  .update-new-aug-rar{font-size:11px;font-weight:500;line-height:1.6;padding:0 5px;border:1px solid var(--line);border-radius:4px;color:var(--mut)}
+  .update-new-aug-rar.prismatic{color:#c4b5fd;border-color:rgba(167,139,250,.4)}
+  .update-new-aug-rar.gold{color:#f3d36a;border-color:rgba(234,179,8,.4)}
+  .update-new-aug-rar.silver{color:#cbd5e1;border-color:rgba(148,163,184,.4)}
+  .update-new-aug-desc{font-size:12.5px;line-height:1.65;color:var(--mut2);margin-top:3px}
   .update-note{font-size:13px;line-height:1.7;color:var(--mut2);margin-top:10px;padding-left:9px;border-left:2px solid rgba(217,164,65,.35);white-space:pre-wrap}
   .update-source{display:inline-block;margin-top:10px;font-size:12px;color:var(--mut2)}
   .update-balance{margin-top:12px;padding-top:10px;border-top:1px solid rgba(255,255,255,.08)}
@@ -597,7 +607,7 @@
   <div id="homeRarities" class="seg pills mini home-roles" hidden></div>
   <div id="homeTiers"></div>
   <div id="homeAugTiers" hidden></div>
-  <div id="homeUpdates" hidden></div>
+  <div id="homeUpdates" class="update-list" hidden></div>
 </section>
 
 <main class="wrap" id="guideView" hidden>
@@ -1070,6 +1080,11 @@ const AUG_META = (() => {
   // 数据源里偶尔漏掉的海克斯（aramhex 的 augments.json 没收录）
   const extra = { "1337": "尊我为王" };
   Object.entries(extra).forEach(([id, name]) => { if (!m.has(String(id))) m.set(String(id), { name, rarity: "棱彩" }); });
+  return m;
+})();
+const AUG_BY_NAME = (() => {
+  const m = new Map();
+  AUG_META.forEach((v, id) => { if (v && v.name) m.set(v.name, { id: String(id), name: v.name, rarity: v.rarity || "" }); });
   return m;
 })();
 function buildAugRows(build){
@@ -1688,11 +1703,39 @@ function renderHomeUpdates(){
   box.innerHTML = entries.map((e) => {
     const ch = e.changes || {};
     const chips = [];
-    if (ch.addedHeroCount) chips.push('<span class="update-change add">新增英雄 ' + ch.addedHeroCount + '</span>');
-    if (ch.removedHeroCount) chips.push('<span class="update-change remove">移除英雄 ' + ch.removedHeroCount + '</span>');
-    if (ch.addedAugCount) chips.push('<span class="update-change add">新增海克斯 ' + ch.addedAugCount + '</span>');
-    if (ch.removedAugCount) chips.push('<span class="update-change remove">移除海克斯 ' + ch.removedAugCount + '</span>');
+    const changeChip = (cls, label, names, count) => {
+      if (!count) return;
+      const list = (Array.isArray(names) ? names : []).filter(Boolean).map(escapeText);
+      let text = label;
+      if (list.length){
+        text += '：' + list.join("、");
+        if (count > list.length) text += ' 等 ' + count + ' 个';
+      } else {
+        text += ' ' + count;
+      }
+      return '<span class="update-change ' + cls + '">' + text + '</span>';
+    };
+    chips.push(changeChip("add", "新增英雄", ch.addedHeroes, ch.addedHeroCount));
+    chips.push(changeChip("remove", "移除英雄", ch.removedHeroes, ch.removedHeroCount));
+    chips.push(changeChip("add", "新增海克斯", ch.addedAugs, ch.addedAugCount));
+    chips.push(changeChip("remove", "移除海克斯", ch.removedAugs, ch.removedAugCount));
+    const chipHtml = chips.filter(Boolean);
+    const newAugHtml = (Array.isArray(ch.addedAugs) ? ch.addedAugs : []).map((name) => {
+      const meta = AUG_BY_NAME.get(name);
+      if (!meta) return "";
+      const desc = (typeof window !== "undefined" && window.HD_AUG_TEXT && window.HD_AUG_TEXT[meta.id]) || "";
+      return '<div class="update-new-aug">' +
+        '<img src="icons/augments/' + escapeText(meta.id) + '.png" alt="" loading="lazy" onerror="this.style.visibility=\'hidden\'">' +
+        '<div class="update-new-aug-body"><div class="update-new-aug-head"><b>' + escapeText(meta.name) + '</b>' +
+        (meta.rarity ? '<span class="update-new-aug-rar ' + (RARITY_CLASS[meta.rarity] || "") + '">' + escapeText(meta.rarity) + '</span>' : "") +
+        '</div>' +
+        (desc ? '<div class="update-new-aug-desc">' + escapeText(desc) + '</div>' : "") +
+        '</div></div>';
+    }).filter(Boolean);
+    const newAugsHtml = newAugHtml.length ? '<div class="update-new-augs">' + newAugHtml.join("") + '</div>' : "";
     const bal = balances.filter((b) => String(b.patch) === String(e.patch));
+    const hasHeroBal = bal.some((b) => b.category === "hero");
+    const hasAugBal = bal.some((b) => b.category === "augment");
     const wiki = bal.find((b) => b.sourceUrl);
     const balHead = '平衡改动' + (wiki && wiki.sourcePatch ? ' · <a href="' + escapeText(wiki.sourceUrl) + '" target="_blank" rel="noopener">LoL Wiki ' + escapeText(wiki.sourcePatch) + '</a>' : '');
     const balanceRow = (b) => {
@@ -1725,13 +1768,16 @@ function renderHomeUpdates(){
     };
     const groups = [balanceGroup("hero", "英雄"), balanceGroup("augment", "海克斯")].filter(Boolean);
     const balHtml = bal.length
-      ? '<div class="update-balance"><div class="update-balance-head">' + balHead + '</div><div class="balance-groups' + (groups.length < 2 ? ' single' : '') + '">' + groups.join("") + '</div></div>'
+      ? '<div class="update-balance"><div class="update-balance-head">' + balHead + '</div>' +
+        (!hasHeroBal && hasAugBal ? '<div class="balance-empty">本期 Wiki 只有海克斯改动，没有英雄平衡改动。</div>' : '') +
+        '<div class="balance-groups' + (groups.length < 2 ? ' single' : '') + '">' + groups.join("") + '</div></div>'
       : '<div class="update-balance"><div class="update-balance-head">' + balHead + '</div><div class="balance-empty">本期未抓取到 Wiki 平衡改动，可查看数据源说明。</div></div>';
     return '<article class="update-card">' +
       '<div class="update-head"><div><div class="update-kicker">数据更新</div><div class="update-title">' + escapeText(e.title || ("数据更新：" + e.patch)) + '</div></div>' +
       '<time class="update-date">' + updateDate(e.date) + '</time></div>' +
       '<div class="update-summary">' + escapeText(e.summary || "") + '</div>' +
-      (chips.length ? '<div class="update-changes">' + chips.join("") + '</div>' : "") +
+      (chipHtml.length ? '<div class="update-changes">' + chipHtml.join("") + '</div>' : "") +
+      newAugsHtml +
       (e.note ? '<div class="update-note">' + escapeText(e.note) + '</div>' : "") +
       balHtml +
       (e.sourceUrl ? '<a class="update-source" href="' + escapeText(e.sourceUrl) + '" target="_blank" rel="noopener">来源：' + escapeText(e.source || "数据源") + '</a>' : "") +

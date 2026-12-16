@@ -97,6 +97,15 @@ function normName(s) {
     .trim();
 }
 
+// 去掉所有分隔符再比对，避免 "Take 'em" 与 "Take'em" 这类不统一写法导致匹配失败
+function compactName(s) {
+  return normName(s).replace(/[^a-z0-9]/g, "");
+}
+
+function lookupId(map, raw) {
+  return map.get(normName(raw)) || map.get(compactName(raw)) || "";
+}
+
 function cleanDetail(s) {
   return String(s)
     .replace(/'''|''/g, "")
@@ -125,10 +134,94 @@ const METRIC_CN = new Map([
   ["armor", "护甲"],
   ["magic resist", "魔抗"],
   ["range", "射程"],
+  ["additional on-hit damage at max range", "最远距离额外命中伤害"],
+  ["missing health healing", "已损失生命值治疗量"],
+  ["active damage", "主动伤害"],
+  ["passive damage", "被动伤害"],
+  ["proc damage", "触发伤害"],
+  ["stacks per level of juggernautmaxxing", "每级层数"],
+  ["attack damage bonus", "攻击力加成"],
+  ["ability haste", "技能急速"],
+  ["max health", "最大生命值"],
+  ["missing health", "已损失生命值"],
+  ["bonus attack damage", "额外攻击力"],
 ]);
 
+const DAMAGE_TYPE_CN = { physical: "物理", magic: "魔法", true: "真实" };
+
+// 把 Wiki 英文数值说明里的常用词和语序转成中文，保证更新公告可读。
+function cnText(s) {
+  let t = String(s == null ? "" : s);
+  // “6% max HP bonus physical damage to target”这类说明按中文语序重写
+  t = t.replace(
+    /(\d+(?:\.\d+)?)%\s*(?:of\s+)?(?:max(?:imum)?\s*(?:HP|health))\s+(bonus\s+)?(physical|magic|true)\s+damage\s+to\s+(target|other enemies)/gi,
+    (m, n, bonus, type, who) => {
+      const whoCn = who.toLowerCase() === "target" ? "对目标" : "对其他敌人";
+      return whoCn + "造成相当于其最大生命值 " + n + "% 的" + (bonus ? "额外" : "") +
+        (DAMAGE_TYPE_CN[type.toLowerCase()] || type) + "伤害";
+    }
+  );
+  t = t.replace(
+    /(\d+(?:\.\d+)?)%\s*(?:of\s+)?(?:max(?:imum)?\s*(?:HP|health))\s+(bonus\s+)?(physical|magic|true)\s+damage/gi,
+    (m, n, bonus, type) => "相当于最大生命值 " + n + "% 的" + (bonus ? "额外" : "") +
+      (DAMAGE_TYPE_CN[type.toLowerCase()] || type) + "伤害"
+  );
+  t = t.replace(/(\d+(?:\.\d+)?)s\b/gi, "$1 秒");
+  const rules = [
+    [/\bbonus\s+physical\s+damage\b/gi, "额外物理伤害"],
+    [/\bbonus\s+magic\s+damage\b/gi, "额外魔法伤害"],
+    [/\bbonus\s+true\s+damage\b/gi, "额外真实伤害"],
+    [/\bphysical\s+damage\b/gi, "物理伤害"],
+    [/\bmagic\s+damage\b/gi, "魔法伤害"],
+    [/\btrue\s+damage\b/gi, "真实伤害"],
+    [/\bbonus\s+attack\s+damage\b/gi, "额外攻击力"],
+    [/\bbonus\s+ability\s+power\b/gi, "额外法术强度"],
+    [/\bbonus\s+AD\b/gi, "额外攻击力"],
+    [/\bbonus\s+AP\b/gi, "额外法术强度"],
+    [/\battack\s+damage\b/gi, "攻击力"],
+    [/\bability\s+power\b/gi, "法术强度"],
+    [/\bAD\b/g, "攻击力"],
+    [/\bAP\b/g, "法术强度"],
+    [/\bmax(?:imum)?\s*(?:HP|health)\b/gi, "最大生命值"],
+    [/\bmissing\s+(?:HP|health)\b/gi, "已损失生命值"],
+    [/\bto\s+other\s+enemies\b/gi, "对其他敌人"],
+    [/\bto\s+target\b/gi, "对目标"],
+    [/\bper\s+level\b/gi, "每级"],
+    [/\bstacks?\b/gi, "层数"],
+    [/\bseconds?\b/gi, "秒"],
+    [/\badditional\b/gi, "额外"],
+    [/\bbonus\b/gi, "额外"],
+    [/\bdamage\b/gi, "伤害"],
+    [/\bhealing\b/gi, "治疗"],
+    [/\bhealth\b/gi, "生命值"],
+    [/\bcooldown\b/gi, "冷却时间"],
+    [/\bshield\b/gi, "护盾"],
+    [/\bduration\b/gi, "持续时间"],
+    [/\btargets?\b/gi, "目标"],
+    [/\benemies\b/gi, "敌人"],
+    [/\benemy\b/gi, "敌人"],
+    [/\bchampions?\b/gi, "英雄"],
+    [/\bability\s+haste\b/gi, "技能急速"],
+    [/\bmovement\s+speed\b/gi, "移动速度"],
+    [/\battack\s+speed\b/gi, "攻击速度"],
+    [/\barmor\b/gi, "护甲"],
+    [/\bmagic\s+resist(?:ance)?\b/gi, "魔法抗性"],
+    [/\bmana\b/gi, "法力值"],
+    [/\brange\b/gi, "射程"],
+    [/\bslow\b/gi, "减速"],
+    [/\bproc\b/gi, "触发"],
+    [/\bactive\b/gi, "主动"],
+    [/\bpassive\b/gi, "被动"],
+    [/\bon-hit\b/gi, "命中"],
+    [/\bmax\b/gi, "最大"],
+  ];
+  for (const [re, rep] of rules) t = t.replace(re, rep);
+  return t;
+}
+
 function metricLabel(metric) {
-  return METRIC_CN.get(String(metric || "").trim().toLowerCase()) || metric;
+  const key = String(metric || "").trim().toLowerCase().replace(/\s+/g, " ");
+  return METRIC_CN.get(key) || cnText(metric);
 }
 
 function parseMayhem(wikitext) {
@@ -219,7 +312,10 @@ async function getChampionMap() {
   const j = await getJson("https://ddragon.leagueoflegends.com/cdn/" + version + "/data/en_US/champion.json");
   const map = new Map();
   for (const c of Object.values((j && j.data) || {})) {
-    if (c && c.name && c.key) map.set(normName(c.name), String(c.key));
+    if (c && c.name && c.key) {
+      map.set(normName(c.name), String(c.key));
+      map.set(compactName(c.name), String(c.key));
+    }
   }
   return map;
 }
@@ -228,8 +324,13 @@ async function getAugmentMap() {
   const list = await getJson("https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/v1/cherry-augments.json");
   const map = new Map();
   for (const a of Array.isArray(list) ? list : []) {
-    if (a && a.nameTRA) map.set(normName(a.nameTRA), String(a.id));
-    if (a && a.augmentNameId) map.set(normName(a.augmentNameId.replace(/^ARAM_/, "")), String(a.id));
+    if (!a) continue;
+    const addKey = (raw) => {
+      map.set(normName(raw), String(a.id));
+      map.set(compactName(raw), String(a.id));
+    };
+    if (a.nameTRA) addKey(a.nameTRA);
+    if (a.augmentNameId) addKey(a.augmentNameId.replace(/^ARAM_/, ""));
   }
   return map;
 }
@@ -257,19 +358,18 @@ async function getAugmentMap() {
     for (const d of details) {
       const dir = detailChange(d.metric, d.old, d.next);
       dirs.push(dir);
-      parts.push(cleanDetail(metricLabel(d.metric) + ": " + d.old + " → " + d.next));
+      parts.push(cleanDetail(metricLabel(d.metric) + ": " + cnText(d.old) + " → " + cnText(d.next)));
     }
-    const key = normName(group.raw);
     let name = group.raw;
     let iconId = "";
     if (category === "hero") {
-      const id = championMap.get(key);
+      const id = lookupId(championMap, group.raw);
       if (id) {
         iconId = String(id);
         if (heroName.get(id)) name = heroName.get(id);
       }
     } else {
-      const id = augmentMap.get(key);
+      const id = lookupId(augmentMap, group.raw);
       if (id) {
         iconId = String(id);
         if (augName.get(id)) name = augName.get(id);
@@ -295,7 +395,24 @@ async function getAugmentMap() {
 
   const ann = readWindowVar(ANN_JS, "window.HD_ANNOUNCEMENTS") || {};
   const oldBalance = Array.isArray(ann.balance) ? ann.balance : [];
-  const kept = oldBalance.filter((b) => !(b && b.auto && String(b.patch) === String(data.patch)));
+  const localize = (b) => {
+    if (!b || typeof b !== "object") return b;
+    const out = { ...b };
+    if (typeof out.detail === "string") out.detail = cnText(out.detail);
+    if (!out.id && out.name) {
+      const map = out.category === "hero" ? championMap : out.category === "augment" ? augmentMap : null;
+      const id = map ? lookupId(map, out.name) : "";
+      if (id) {
+        out.id = id;
+        const name = out.category === "hero" ? heroName.get(id) : augName.get(id);
+        if (name) out.name = name;
+      }
+    }
+    return out;
+  };
+  const kept = oldBalance
+    .filter((b) => !(b && b.auto && String(b.patch) === String(data.patch)))
+    .map(localize);
   ann.balance = kept.concat(items);
   const text = "/* 自动生成，请勿手改。更新公告；数据来源 aramhex-data（CC BY-NC 4.0） */\n" +
     "window.HD_ANNOUNCEMENTS=" + JSON.stringify(ann) + ";\n";
