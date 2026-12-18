@@ -54,6 +54,8 @@ try {
   try { destinyData = readJs(path.join(ROOT, "data", "destiny.js"), "HD_DESTINY"); } catch (_) { warn("data/destiny.js 不存在或无法解析，命运之武器会隐藏"); }
   let announcements = null;
   try { announcements = readJs(path.join(ROOT, "data", "announcements.js"), "HD_ANNOUNCEMENTS"); } catch (_) { warn("data/announcements.js 不存在或无法解析，更新公告页会为空"); }
+  let augText = null;
+  try { augText = readJs(path.join(ROOT, "data", "augment-text.js"), "HD_AUG_TEXT"); } catch (_) { warn("data/augment-text.js 不存在或无法解析，海克斯说明浮层会为空"); }
   let heroSkills = null;
   try { heroSkills = readJs(path.join(ROOT, "data", "hero-skills.js"), "HD_SKILLS"); } catch (_) { warn("data/hero-skills.js 不存在或无法解析，技能介绍会缺少技能说明"); }
 
@@ -92,6 +94,15 @@ try {
     if (pair && pair[0] && !itemFiles.has(String(pair[0]))) missItem++;
   }
   if (missItem) warn(missItem + " 件装备缺少本地图标");
+
+  let coreRows = 0, missCore = 0;
+  for (const h of data.heroes) for (const row of (Array.isArray(h.core) ? h.core : [])) {
+    coreRows++;
+    const ids = String(row[0] || "").split(",").filter(Boolean);
+    if (ids.length !== 3 || ids.some((id) => !data.items[id] || !itemFiles.has(String(id)))) missCore++;
+  }
+  log("[自检] 备选核心三件套 " + coreRows + " 条" + (missCore ? "，异常 " + missCore + " 条" : ""));
+  if (missCore) warn(missCore + " 条备选核心三件套缺少装备信息或图标");
 
   let missSkill = 0;
   for (const id of heroIds) for (const slot of ["q", "w", "e", "r"]) {
@@ -138,6 +149,13 @@ try {
     log("[自检] 更新公告 " + annEntries.length + " 期，平衡改动 " + annBalance.length + " 条");
     if (!annEntries.length) warn("更新公告没有任何数据更新记录");
     else if (data.patch && annEntries[0].patch && String(annEntries[0].patch) !== String(data.patch)) warn("更新公告最新期 " + annEntries[0].patch + " 与数据版本 " + data.patch + " 不一致");
+  }
+
+  if (augText) {
+    let descMissing = 0;
+    for (const id of Object.keys(data.augs)) if (!augText[id]) descMissing++;
+    log("[自检] 海克斯说明 " + Object.keys(augText).length + " 条" + (descMissing ? "，缺少 " + descMissing + " 条" : ""));
+    if (descMissing) warn(descMissing + " 个海克斯缺少说明");
   }
 
   if (heroSkills) {

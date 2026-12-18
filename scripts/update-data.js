@@ -134,6 +134,8 @@ function tierOf(rank, total) {
   const heroSpellsRaw = readJson(path.join(patchDir, "hero_spells.json"));
   const coreBuildsRaw = readJson(path.join(patchDir, "core_builds.json"));
   const itemMetaRaw = readJson(path.join(patchDir, "item_metadata.json"));
+  let patchMeta = null;
+  try { patchMeta = readJson(path.join(patchDir, "meta.json")); } catch (_) {}
 
   const heroIds = Object.keys(heroesRaw);
   const total = heroIds.length;
@@ -285,8 +287,14 @@ function tierOf(rank, total) {
     log("[公告] 已生成 data/announcements.js：" + entry.title);
   }
 
+  const coreMeta = patchMeta && patchMeta.components && patchMeta.components.core;
+  const coreAsOf = (coreMeta && (coreMeta.end_exclusive || (coreMeta.reused_from && coreMeta.reused_from.end_exclusive)))
+    || latest.snapshot_at
+    || null;
   const payload = {
     v: 1,
+    generatedAt: new Date().toISOString(),
+    coreAsOf,
     patch: latest.patch,
     mode: latest.mode || "normal",
     updated: latest.snapshot_at || null,

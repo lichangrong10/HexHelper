@@ -17,6 +17,13 @@ const OUT = path.join(ROOT, "data", "augment-text.js");
 const URL = "https://aramgg.com/zh-CN/augments/";
 const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) HaidouHelper/1.0";
 const CACHE_DAYS = 7;
+// aramgg 列表页缺少这 4 条说明，从 ARAMKit 公开页面补充（仅作展示补充，版权归 Riot Games）
+const FALLBACK = {
+  "3170": "强化版技能获得所选技能20技能急速、10%额外伤害、以及10%治疗和护盾效果。",
+  "3171": "强化版技能获得所选技能20技能急速、10%额外伤害、以及10%治疗和护盾效果。",
+  "3172": "强化版技能获得所选技能20技能急速、10%额外伤害、以及10%治疗和护盾效果。",
+  "3173": "强化版技能获得所选技能20技能急速、10%额外伤害、以及10%治疗和护盾效果。",
+};
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -74,12 +81,13 @@ function clean(s) {
       const text = clean(m[2]);
       if (text) map[id] = text;
     }
+    for (const [id, text] of Object.entries(FALLBACK)) if (!map[id]) map[id] = text;
     const ids = Object.keys(map).sort((a, b) => Number(a) - Number(b));
     if (ids.length < 100) throw new Error("只解析到 " + ids.length + " 条说明");
     const body = JSON.stringify(Object.fromEntries(ids.map((id) => [id, map[id]])));
     fs.writeFileSync(
       OUT,
-      "/* 自动生成，请勿手改。来源：aramgg 海克斯列表页（游戏内说明）；仅个人参考 */\n" +
+      "/* 自动生成，请勿手改。来源：aramgg 海克斯列表页（游戏内说明）；4 条缺失说明补充自 ARAMKit；仅个人参考 */\n" +
         "window.HD_AUG_TEXT=" + body + ";\n",
       "utf8"
     );

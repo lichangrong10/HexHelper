@@ -437,6 +437,16 @@
   .hc-row{display:flex;align-items:center;gap:8px}
   .hc-row-label{width:28px;flex:none;font-size:10.5px;color:var(--mut2)}
   .bsec-names{font-size:12.5px;color:var(--fg2);line-height:1.55}
+  /* 备选出装 */
+  .alt-build-row{padding:8px 0;border-bottom:1px solid var(--line2)}
+  .alt-build-row:first-child{padding-top:2px}
+  .alt-build-row:last-child{border-bottom:0;padding-bottom:2px}
+  .alt-build-row .bsec-items{margin-bottom:4px}
+  .alt-build-row .bsec-items img{width:30px;height:30px}
+  .alt-build-meta{display:flex;flex-wrap:wrap;gap:2px 12px;margin-top:3px;font-size:10.5px;color:var(--mut2);font-variant-numeric:tabular-nums}
+  .alt-build-meta b{color:var(--fg2);font-weight:600}
+  .alt-build-meta .alt-build-scope{color:var(--mut)}
+  .alt-build-note{font-size:10.5px;color:var(--mut2);line-height:1.5}
   .boot-icons{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:2px 0}
   .boot-ico{position:relative;display:inline-flex}
   .boot-ico img{width:32px;height:32px;border-radius:6px;border:1px solid var(--line);object-fit:cover;display:block}
@@ -457,6 +467,7 @@
   .table-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:-4px}
 
   /* 表格 */
+  .table-wrap{width:100%}
   table{width:100%;border-collapse:collapse;font-size:14px}
   thead th{
     position:sticky;top:52px;z-index:2;background:rgba(255,255,255,.035);
@@ -521,9 +532,13 @@
   @media (max-width:960px){
     .wrap{grid-template-columns:1fr;gap:16px;padding:14px}
     .main{order:1}
-    .side{order:2;position:static;display:grid;grid-template-columns:1fr 1fr;gap:14px}
+    .side{order:2;position:static;display:grid;grid-template-columns:1fr;gap:14px}
     .seg{gap:10px}
-    thead th{top:52px}
+    thead th{position:static;top:auto}
+    .table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+    .table-head{flex-wrap:wrap;row-gap:8px}
+    .table-head .count{white-space:nowrap;flex:none}
+    .aug-filter{width:auto;flex:1 1 100%}
     .top-center{order:3;flex:1 1 100%;position:static;display:flex;align-items:center;gap:8px;transform:none}
     .top-search{order:0;flex:1;width:auto;max-width:none}
     .top-search .kbd{display:none}
@@ -634,6 +649,12 @@
         <div id="builds"></div>
       </div>
 
+      <div class="hc-sec" id="altBuildSec" hidden>
+        <div class="hc-sec-head"><span>备选出装</span><b id="altBuildHint">按前三件选取率</b></div>
+        <div id="altBuilds"></div>
+        <div class="alt-build-note" id="altBuildNote">前三件按购买顺序统计；后三件用当前流派 6 件套补齐；只显示整套不同的方案，组合无独立胜率。</div>
+      </div>
+
       <div class="hc-sec" id="starterSec" hidden>
         <div class="hc-sec-head"><span>最优出门装</span><b></b></div>
         <div id="starterRows"></div>
@@ -715,6 +736,7 @@
     </div>
     <div class="scope-hint" id="scopeHint" hidden></div>
 
+    <div class="table-wrap">
     <table>
       <thead>
         <tr>
@@ -729,6 +751,7 @@
       </thead>
       <tbody id="tbody"></tbody>
     </table>
+    </div>
 
     <div class="ameta-note">提升列数据：<a href="https://arammeta.com/zh-cn/?ref=haidou-helper" target="_blank" rel="noopener">Data: AramMeta</a>（仅当前版本；悬停可看置信下限、胜率与样本）</div>
 
@@ -807,7 +830,7 @@ const DEMO = {
 
 function normalizeHD(raw){
   return {
-    patch: raw.patch, updated: raw.updated, matches: raw.matches,
+    patch: raw.patch, updated: raw.updated, generatedAt: raw.generatedAt || null, coreAsOf: raw.coreAsOf || null, matches: raw.matches,
     items: raw.items || {}, spells: raw.spells || {},
     heroes: raw.heroes.map(h => ({
       id: String(h.i), name: h.n, short: h.s, tier: h.t, wr: h.w, pick: h.p, games: h.g, rank: h.r,
@@ -1087,6 +1110,12 @@ const AUG_BY_NAME = (() => {
   AUG_META.forEach((v, id) => { if (v && v.name) m.set(v.name, { id: String(id), name: v.name, rarity: v.rarity || "" }); });
   return m;
 })();
+const NO_GLOBAL_STATS = (() => {
+  const raw = (typeof window !== "undefined" && window.HD_DATA && window.HD_DATA.augs) ? window.HD_DATA.augs : null;
+  const out = new Set();
+  if (raw) AUG_META.forEach((v, id) => { if (v && v.name && !raw[String(id)]) out.add(v.name); });
+  return out;
+})();
 function buildAugRows(build){
   if (!build || !build.augments) return null;
   const rows = [];
@@ -1140,6 +1169,7 @@ const ALL_NAMES = (() => {
   if (typeof window !== "undefined" && window.HD_DATA && window.HD_DATA.augs) {
     Object.values(window.HD_DATA.augs).forEach(v => v && v[0] && set.add(v[0]));
   }
+  AUG_META.forEach(v => { if (v && v.name) set.add(v.name); });
   return [...set].sort((a,b)=> b.length - a.length);
 })();
 
@@ -1179,9 +1209,18 @@ function parseAugs(text){
   const unknown = [];
   for (const t of tokens){
     const lat = t.toLowerCase().replace(/[^a-z0-9]/g, "");
-    if (!lat) continue;
-    const hit = found.some(n => initials(n).startsWith(lat) || fullPy(n).startsWith(lat) || levenshtein(lat, initials(n)) <= 1);
-    if (!hit) unknown.push(t);
+    if (lat){
+      const hit = found.some(n => initials(n).startsWith(lat) || fullPy(n).startsWith(lat) || levenshtein(lat, initials(n)) <= 1);
+      if (!hit) unknown.push(t);
+      continue;
+    }
+    const meaningful = t.replace(/[^A-Za-z0-9\u3400-\u9fff]/g, "");
+    if (!meaningful) continue;
+    // 纯中文 token 可能只是某个带空格/标点的已识别名称的一部分
+    if (found.some(n => n.includes(t))) continue;
+    let rest = t;
+    for (const n of [...found].sort((a,b)=>b.length-a.length)) rest = rest.split(n).join("");
+    if (rest.replace(/[^A-Za-z0-9\u3400-\u9fff]/g, "")) unknown.push(t);
   }
   return { names: found, unknown };
 }
@@ -1193,6 +1232,8 @@ function renderPick(){
   $("#pickClear").hidden = !$("#pickInput").value.trim();
   const parsed = parseAugs($("#pickInput").value);
   const names = parsed.names;
+  const picksEl = document.querySelector(".picks");
+  if (picksEl) picksEl.style.display = names.length ? "none" : "";
   const box = $("#pickRes");
   if (!names.length){
     box.innerHTML = parsed.unknown.length
@@ -1229,7 +1270,7 @@ function renderPick(){
     return '<span class="pi2 ' + (i === 0 ? "best" : "") + '" data-aug-id="' + r.id + '" title="' + title + '"><span class="rk2">' + (i + 1) + '</span>' + icon(r) +
       '<span class="nm2">' + x.name + tags.join("") + '</span><em>' + meta + '</em></span>';
   });
-  const missing = unknown.map(n => '<span class="pi2 dim"><span class="rk2">–</span><span class="nm2">' + n + '</span><em>该英雄无样本</em></span>');
+  const missing = unknown.map(n => '<span class="pi2 dim"><span class="rk2">–</span><span class="nm2">' + n + '</span><em>' + (NO_GLOBAL_STATS.has(n) ? "数据源未收录" : "该英雄无样本") + '</em></span>');
   const tips = [];
   if (names.length < 3) tips.push("已识别 " + names.length + "/3");
   if (parsed.unknown.length) tips.push("未识别：" + parsed.unknown.join("、"));
@@ -1318,15 +1359,74 @@ function hcMetrics(wr, pick, gain){
     '</div>';
 }
 
+function renderAltBuilds(hero, excludeSeq, fillIds){
+  const sec = $("#altBuildSec");
+  if (!sec) return;
+  const items = SOURCE.items || {};
+  const pool = [...new Set((fillIds || []).map(String))];
+  const primarySet = pool.length === 6 ? [...pool].sort().join(",") : null;
+  const seenCoreSets = new Set(excludeSeq ? [excludeSeq.split(",").sort().join(",")] : []);
+  const seenFullSets = new Set(primarySet ? [primarySet] : []);
+  const rows = (hero.core || [])
+    .filter(row => Array.isArray(row) && row.length >= 4)
+    .map(row => {
+      const ids = String(row[0] || "").split(",").map(x => x.trim()).filter(Boolean);
+      return { ids, games: Number(row[1]) || 0, pick: Number(row[2]) || 0, win: Number(row[3]) || 0 };
+    })
+    .filter(r => r.ids.length === 3)
+    .sort((a, b) => b.pick - a.pick || b.games - a.games)
+    .filter(r => {
+      const set = [...r.ids].sort().join(",");
+      if (seenCoreSets.has(set)) return false;
+      seenCoreSets.add(set);
+      return true;
+    })
+    .map(r => {
+      const tail = [];
+      for (const id of pool){
+        if (tail.length >= 3) break;
+        if (!r.ids.includes(id) && !tail.includes(id)) tail.push(id);
+      }
+      return { ...r, tail };
+    })
+    .filter(r => r.tail.length === 3)
+    .filter(r => {
+      const set = [...r.ids, ...r.tail].sort().join(",");
+      if (seenFullSets.has(set)) return false;
+      seenFullSets.add(set);
+      return true;
+    })
+    .slice(0, 3);
+  if (!rows.length){
+    sec.hidden = true;
+    $("#altBuilds").innerHTML = "";
+    return;
+  }
+  sec.hidden = false;
+  $("#altBuildHint").textContent = "按前三件选取率" + (SOURCE.coreAsOf ? " · 截至 " + String(SOURCE.coreAsOf).slice(0, 10) : "");
+  $("#altBuildNote").textContent = "前三件按购买顺序统计；后三件用当前流派 6 件套补齐；只显示整套不同的方案，组合无独立胜率。";
+  $("#altBuilds").innerHTML = rows.map(r => {
+    const coreIcons = r.ids.map(id => buildItemIcon(id, items[id] || ("#" + id))).join("");
+    const tailIcons = r.tail.map(id => buildItemIcon(id, items[id] || ("#" + id))).join("");
+    return '<div class="alt-build-row">' +
+      '<div class="bsec-items">' + coreIcons + '<span class="bsec-sep"></span>' + tailIcons + '</div>' +
+      '<div class="alt-build-meta"><span class="alt-build-scope">前三件</span><span>场次 <b>' + fmt(r.games) + '</b></span><span>选取率 <b>' + r.pick.toFixed(1) + '%</b></span><span>胜率 <b>' + r.win.toFixed(1) + '%</b></span></div>' +
+      '</div>';
+  }).join("");
+}
+
 function renderExtras(hero){
   const items = SOURCE.items || {}, spells = SOURCE.spells || {};
   const stages = hero.core || [], sp = hero.sp || [];
   const list = BUILDS[hero.id] || null;
   const tabs = $("#buildTabs");
+  let activeCoreSeq = "";
+  let activeFillIds = [];
 
   if (list && list.length){
     const activeKey = state.builds[hero.id] || list[0].key;
     const active = list.find(b => b.key === activeKey) || list[0];
+    activeCoreSeq = (active.core || []).map(([id]) => String(id)).join(",");
     $("#buildHint").textContent = list.length + " 个流派";
     tabs.dataset.empty = "0";
     tabs.innerHTML = list.map(b => '<button class="chip ' + (b.key === active.key ? "on" : "") + '" data-key="' + b.key + '">' + b.name + '</button>').join("");
@@ -1344,6 +1444,7 @@ function renderExtras(hero){
       extraPairs = [[active.boots[0], active.boots[1]], ...extraPairs];
     }
     const recPairs = extraPairs.length ? extraPairs : (active.rec || []);
+    activeFillIds = [...new Set([...recPairs, ...corePairs].map(([id]) => String(id)))];
     const coreIcons = corePairs.map(([id, name]) => buildItemIcon(id, name)).join("");
     const recIcons = recPairs.map(([id, name]) => buildItemIcon(id, name)).join("");
     const sep = (coreIcons && recIcons) ? '<span class="bsec-sep"></span>' : "";
@@ -1395,6 +1496,7 @@ function renderExtras(hero){
     $("#starterSec").hidden = true;
     $("#bootSec").hidden = true;
     const b = stages[0];
+    if (b) activeCoreSeq = String(b[0]);
     if (!b){
       $("#builds").innerHTML = '<div class="side-note">暂无数据</div>';
     } else {
@@ -1403,6 +1505,7 @@ function renderExtras(hero){
       $("#builds").innerHTML = renderBuildSection("核心装", pairs, b[3].toFixed(1) + '%');
     }
   }
+  renderAltBuilds(hero, activeCoreSeq, activeFillIds);
 
   const s = sp[0];
   const spellsBox = $("#spellRows");
@@ -2132,7 +2235,9 @@ window.addEventListener("hashchange", () => {
     const games = SOURCE.matches ? " · 参考对局 " + Math.round(SOURCE.matches / 10000) + " 万" : "";
     $("#dataChip").textContent = "版本 " + SOURCE.patch + when + games;
     if (SOURCE.updated) $("#dataChip").title = "数据更新时间：" + SOURCE.updated.slice(0,16).replace("T", " ") + "\n参考对局：" + (SOURCE.matches || 0).toLocaleString("zh-CN");
-    $("#footMeta").textContent = "数据快照 " + (SOURCE.updated ? SOURCE.updated.slice(0,10) : "?") + " · 本地更新于 " + new Date().toLocaleString("zh-CN");
+    const localAt = SOURCE.generatedAt ? new Date(SOURCE.generatedAt) : null;
+    const localText = localAt && !Number.isNaN(localAt.getTime()) ? localAt.toLocaleString("zh-CN") : "";
+    $("#footMeta").textContent = "数据快照 " + (SOURCE.updated ? SOURCE.updated.slice(0,10) : "?") + (localText ? " · 本地更新于 " + localText : "");
   } else {
     $("#dataChip").textContent = "内置示例";
     $("#footMeta").textContent = "未找到 data/data.js，当前为内置示例；运行「更新数据.bat」后刷新。";
