@@ -332,7 +332,7 @@
   .mrow .rt b{color:var(--fg2);font-weight:600}
 
   /* 筛选 */
-  .filters{display:flex;flex-wrap:wrap;align-items:center;gap:14px 24px;padding:16px 0 4px;border-top:1px solid rgba(255,255,255,.14)}
+  .filters{display:flex;flex-wrap:wrap;align-items:center;gap:14px 24px;padding:16px 0 4px;border-top:1px solid rgba(255,255,255,.14);container-type:inline-size}
   .main > .filters:first-child{border-top:0;padding-top:4px}
   .fgroup{display:flex;align-items:center;gap:10px}
   .fg-label{font-size:12px;font-weight:500;color:var(--mut2);white-space:nowrap}
@@ -428,7 +428,7 @@
   .srow .its img{width:26px;height:26px;border-radius:5px;border:1px solid var(--line);background:var(--tile);object-fit:cover}
   .srow .sname{font-size:12.5px;color:var(--fg2);line-height:1.45}
   .srow .smeta{font-size:11.5px;color:var(--mut);margin-top:3px;font-variant-numeric:tabular-nums}
-  .aug-search{position:relative;flex:0 1 220px;margin-left:auto}
+  .aug-search{position:relative;flex:0 1 220px}
   .aug-search::before{
     content:"";position:absolute;left:0;top:50%;width:14px;height:14px;transform:translateY(-50%);
     background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a1a1a8' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.4-3.4'/%3E%3C/svg%3E") center/contain no-repeat;
@@ -444,6 +444,10 @@
   .aug-search .aug-filter:focus{border-bottom-color:var(--mut)}
   .fgroup.tableinfo{gap:8px}
   .fgroup.tableinfo .count{white-space:nowrap;flex:none}
+  /* 筛选区够宽、三组能同排时才均分剩余间距，避免窄容器强行把内容推散 */
+  @container (min-width:784px){
+    .fgroup.tableinfo,.aug-search{margin-left:auto}
+  }
 
   /* 表格 */
   .table-wrap{width:100%}
@@ -525,6 +529,7 @@
 
   @media (max-width:720px){
     .aug-search{flex:1 1 100%;margin-left:0}
+    .fgroup.tableinfo{margin-left:0}
   }
 
   /* 字号整体放大：正文 15px，卡片与表格同步 */
