@@ -297,18 +297,8 @@
   .hm b{color:var(--fg2);font-weight:600}
   .hm .t1{color:var(--gold)} .hm .t2{color:var(--silver)}
 
-  .picks{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding-top:0}
-  .picks .pi{display:inline-flex;align-items:center;gap:7px;background:#1b1b1f;border:1px solid rgba(255,255,255,.06);border-radius:8px;padding:5px 9px;font-size:13px;color:var(--fg2)}
-  .picks .pi .ico{width:20px;height:20px;border-radius:5px}
-  .picks .pi em{font-size:10.5px;color:var(--mut2)}
   .tip{position:fixed;z-index:100;max-width:340px;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:12px;line-height:1.65;box-shadow:0 10px 30px rgba(0,0,0,.22);display:none;pointer-events:none}
   [data-aug-id]{cursor:help}
-  /* 推荐行 */
-  .picks{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;padding-top:2px}
-  .plabel{font-size:10.5px;letter-spacing:1px;color:var(--mut2);text-transform:uppercase}
-  .pi{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--fg2)}
-  .pi .ico{width:18px;height:18px;border-radius:4px}
-  .pi em{font-style:normal;color:var(--mut);font-size:11px;font-variant-numeric:tabular-nums}
 
   .ico{
     width:24px;height:24px;border-radius:5px;flex:none;overflow:hidden;background:#1b2029;
@@ -343,6 +333,7 @@
 
   /* 筛选 */
   .filters{display:flex;flex-wrap:wrap;align-items:center;gap:10px 24px;padding-top:16px;border-top:1px solid rgba(255,255,255,.14)}
+  .main > .filters:first-child{border-top:0;padding-top:0}
   .fgroup{display:flex;align-items:center;gap:10px}
   .fg-label{font-size:12px;font-weight:500;color:var(--mut2);white-space:nowrap}
   .seg{display:flex;gap:14px}
@@ -526,9 +517,6 @@
   .sres .r{font-size:14.5px}
   .sres .r .wr{font-size:13px}
   .hint,.count{font-size:13px}
-  .pi{font-size:14.5px}
-  .pi em{font-size:13px}
-  .plabel{font-size:12px}
   .slider,.chk{font-size:14px}
   .chip{font-size:13.5px}
   .build-tabs .chip{font-size:12.5px;padding:3px 9px}
@@ -645,8 +633,6 @@
   </aside>
 
   <section class="main">
-    <div class="picks" id="picks"></div>
-
     <div class="filters">
       <div class="fgroup">
         <span class="fg-label">海克斯类型</span>
@@ -1737,15 +1723,8 @@ function render(){
   $("#statPick").textContent = hero.pick.toFixed(1) + "%";
 
   const sc = activeScope(hero);
-  const allRows = computeRows(hero, { all: true });
   const rows = computeRows(hero);
   const sorted = sortRows(rows);
-
-  // 推荐行：综合分前三
-  const top = allRows.slice().sort((a,b)=> b.score - a.score).slice(0,3);
-  $("#picks").innerHTML = '<span class="plabel">推荐</span>' + top.map(r =>
-    '<span class="pi" data-aug-id="' + r.id + '">' + icon(r) + '<span>' + r.name + '</span><em>' + r.score.toFixed(2) + '</em></span>'
-  ).join("");
 
   renderExtras(hero);
   renderQuickStart(hero);
