@@ -446,7 +446,7 @@
   .alt-build-meta b{color:var(--fg2);font-weight:600}
   .alt-build-meta .alt-build-scope{color:var(--mut)}
   .alt-build-note{font-size:10.5px;color:var(--mut2);line-height:1.5}
-  .boot-table{display:grid;column-gap:6px;row-gap:2px;align-items:center;padding:2px 0}
+  .boot-table{display:grid;column-gap:4px;row-gap:2px;align-items:center;padding:2px 0}
   .boot-table .boot-ico{justify-self:center}
   .boot-stat-label{font-size:10.5px;line-height:1.4;color:var(--mut2);white-space:nowrap}
   .boot-stat-value{font-size:11px;font-weight:600;line-height:1.4;color:var(--fg2);text-align:center;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -1490,7 +1490,7 @@ function renderExtras(hero){
           pick: pick.toFixed(1) + "%",
         };
       });
-      $("#bootRows").innerHTML = '<div class="boot-table" style="grid-template-columns:34px repeat(' + bootInfos.length + ',minmax(0,1fr))">' +
+      $("#bootRows").innerHTML = '<div class="boot-table" style="grid-template-columns:34px repeat(' + bootInfos.length + ',50px)">' +
         '<span></span>' + bootInfos.map(x => x.icon).join("") +
         '<span class="boot-stat-label">胜率</span>' + bootInfos.map(x => '<span class="boot-stat-value">' + x.wr + '</span>').join("") +
         '<span class="boot-stat-label">选取</span>' + bootInfos.map(x => '<span class="boot-stat-value">' + x.pick + '</span>').join("") +
