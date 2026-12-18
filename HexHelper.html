@@ -428,21 +428,21 @@
   .srow .its img{width:26px;height:26px;border-radius:5px;border:1px solid var(--line);background:var(--tile);object-fit:cover}
   .srow .sname{font-size:12.5px;color:var(--fg2);line-height:1.45}
   .srow .smeta{font-size:11.5px;color:var(--mut);margin-top:3px;font-variant-numeric:tabular-nums}
-  .aug-search{position:relative;width:240px;max-width:100%;flex:0 1 240px;margin-left:auto}
+  .aug-search{position:relative;flex:1 1 220px;min-width:180px}
   .aug-search::before{
-    content:"";position:absolute;left:12px;top:50%;width:13px;height:13px;transform:translateY(-50%);
+    content:"";position:absolute;left:0;top:50%;width:14px;height:14px;transform:translateY(-50%);
     background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a1a1a8' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.4-3.4'/%3E%3C/svg%3E") center/contain no-repeat;
     opacity:.85;pointer-events:none;z-index:1;
   }
   .aug-search .aug-filter{
-    width:100%;height:34px;border:1px solid rgba(255,255,255,.11);border-radius:999px;
-    background:#141416;color:var(--fg);font:inherit;font-size:13px;outline:none;
-    padding:0 12px 0 32px;transition:border-color .15s,background .15s,box-shadow .15s;
+    width:100%;border:0;border-bottom:1px solid color-mix(in srgb,var(--mut2) 55%, transparent);
+    border-radius:0;background:none;color:var(--fg);font:inherit;font-size:13px;outline:none;
+    padding:4px 0 4px 22px;transition:border-color .15s;
   }
-  .aug-search .aug-filter::placeholder{color:#92929b}
-  .aug-search .aug-filter:hover{border-color:rgba(255,255,255,.22);background:#19191d}
-  .aug-search .aug-filter:focus{border-color:rgba(255,255,255,.38);background:#1c1c20;box-shadow:0 0 0 3px rgba(255,255,255,.07)}
-  .table-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 12px;margin-top:-4px}
+  .aug-search .aug-filter::placeholder{color:var(--mut2)}
+  .aug-search .aug-filter:hover{border-bottom-color:rgba(255,255,255,.3)}
+  .aug-search .aug-filter:focus{border-bottom-color:var(--mut)}
+  .table-head{display:flex;align-items:center;justify-content:flex-start;flex-wrap:wrap;gap:8px 12px;margin-top:-4px}
   .table-head .count{white-space:nowrap;flex:none}
 
   /* 表格 */
@@ -524,14 +524,14 @@
   }
 
   @media (max-width:720px){
-    .aug-search{flex:1 1 100%;width:auto;margin-left:0}
+    .aug-search{flex-basis:100%}
   }
 
   /* 字号整体放大：正文 15px，卡片与表格同步 */
   body{font-size:15px;font-weight:450}
   .brand b{font-size:16px}
   .brand span,.ghost{font-size:13px}
-  .top-search .search{font-size:14.5px}
+  .top-search .search,.aug-search .aug-filter{font-size:14.5px}
   .sres .r{font-size:14.5px}
   .sres .r .wr{font-size:13px}
   .hint,.count{font-size:13px}
@@ -677,6 +677,9 @@
         <label class="chk"><input id="shrink" type="checkbox" checked><span>收缩</span></label>
         <label class="chk"><input id="bigSample" type="checkbox"><span>大样本</span></label>
       </div>
+      <div class="aug-search">
+        <input id="augFilter" class="aug-filter" type="search" placeholder="筛选海克斯（中文/首字母）" autocomplete="off">
+      </div>
     </div>
 
     <div class="table-head">
@@ -684,9 +687,6 @@
       <div class="seg pills mini" id="scopeSeg" hidden>
         <button data-scope="build" class="on">跟随流派</button>
         <button data-scope="all">全英雄</button>
-      </div>
-      <div class="aug-search">
-        <input id="augFilter" class="aug-filter" type="search" placeholder="筛选海克斯（中文/首字母）" autocomplete="off">
       </div>
     </div>
     <div class="scope-hint" id="scopeHint" hidden></div>
