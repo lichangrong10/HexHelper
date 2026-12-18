@@ -442,8 +442,8 @@
   .aug-search .aug-filter::placeholder{color:var(--mut2)}
   .aug-search .aug-filter:hover{border-bottom-color:rgba(255,255,255,.3)}
   .aug-search .aug-filter:focus{border-bottom-color:var(--mut)}
-  .table-head{display:flex;align-items:center;justify-content:flex-start;flex-wrap:wrap;gap:8px 12px;margin-top:-4px}
-  .table-head .count{white-space:nowrap;flex:none}
+  .fgroup.tableinfo{gap:8px}
+  .fgroup.tableinfo .count{white-space:nowrap;flex:none}
 
   /* 表格 */
   .table-wrap{width:100%}
@@ -677,18 +677,18 @@
         <label class="chk"><input id="shrink" type="checkbox" checked><span>收缩</span></label>
         <label class="chk"><input id="bigSample" type="checkbox"><span>大样本</span></label>
       </div>
+      <div class="fgroup tableinfo">
+        <span class="count" id="rowCount"></span>
+        <div class="seg pills mini" id="scopeSeg" hidden>
+          <button data-scope="build" class="on">跟随流派</button>
+          <button data-scope="all">全英雄</button>
+        </div>
+      </div>
       <div class="aug-search">
         <input id="augFilter" class="aug-filter" type="search" placeholder="筛选海克斯（中文/首字母）" autocomplete="off">
       </div>
     </div>
 
-    <div class="table-head">
-      <span class="count" id="rowCount"></span>
-      <div class="seg pills mini" id="scopeSeg" hidden>
-        <button data-scope="build" class="on">跟随流派</button>
-        <button data-scope="all">全英雄</button>
-      </div>
-    </div>
     <div class="scope-hint" id="scopeHint" hidden></div>
 
     <div class="table-wrap">
