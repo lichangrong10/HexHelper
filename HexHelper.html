@@ -297,43 +297,12 @@
   .hm b{color:var(--fg2);font-weight:600}
   .hm .t1{color:var(--gold)} .hm .t2{color:var(--silver)}
 
-  /* 三选一 */
-  .picker-block{display:flex;flex-direction:column;gap:10px;background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.06);border-radius:12px;padding:12px 14px}
-  .picker-head{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:12px}
-  .picker-title{font-size:14.5px;font-weight:600;color:var(--fg)}
-  .picker-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-self:end}
-  .risk-tag{font-size:9px;font-weight:500;padding:1px 4px;border-radius:4px;background:rgba(255,255,255,.08);color:var(--mut2);margin-left:3px;vertical-align:1px}
-  .picker-sub-row{grid-column:2;justify-self:center;text-align:center;font-size:11.5px;font-weight:500;color:var(--fg);margin:0;white-space:nowrap}
-  @media (max-width:720px){.picker-head{grid-template-columns:1fr auto}.picker-sub-row{grid-column:1 / -1;grid-row:2;margin-top:2px}}
-  .pick-field{display:flex;align-items:center;gap:8px;height:38px;padding:0 14px;background:#101013;border:1px solid rgba(255,255,255,.07);border-radius:999px;transition:border-color .15s,box-shadow .15s}
-  .pick-field:focus-within{border-color:rgba(255,255,255,.24);box-shadow:0 0 0 3px rgba(255,255,255,.04)}
-  .pick-ico{width:15px;height:15px;color:var(--mut2);flex:none}
-  .pick-field .pick-input{flex:1;min-width:0;border:0;background:none;color:var(--fg);font:inherit;font-size:13.5px;outline:none;padding:0}
-  .pick-field .pick-input::placeholder{color:var(--mut2)}
-  .linkbtn{border:0;background:none;color:var(--mut2);font:inherit;font-size:12.5px;cursor:pointer;padding:0}
-  .linkbtn:hover{color:var(--fg)}
-  .pick-res{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:13px;color:var(--fg2);min-height:20px}
-  .pick-res .pi2{display:inline-flex;align-items:center;gap:7px;background:#1b1b1f;border:1px solid rgba(255,255,255,.06);border-radius:8px;padding:5px 9px;line-height:1.3}
-  .pick-res .pi2.best{background:#24242a;border-color:rgba(255,255,255,.16)}
-  .pick-res .pi2 .rk2{font-size:10.5px;color:var(--mut2);width:10px;text-align:right}
-  .pick-res .pi2.best .rk2{color:var(--good)}
-  .pick-res .pi2 .nm2{font-size:13px}
-  .pick-res .pi2 em{font-size:10.5px;color:var(--mut2)}
-  .pick-res .pi2 .ico{width:20px;height:20px;border-radius:5px}
   .picks{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding-top:0}
   .picks .pi{display:inline-flex;align-items:center;gap:7px;background:#1b1b1f;border:1px solid rgba(255,255,255,.06);border-radius:8px;padding:5px 9px;font-size:13px;color:var(--fg2)}
   .picks .pi .ico{width:20px;height:20px;border-radius:5px}
   .picks .pi em{font-size:10.5px;color:var(--mut2)}
   .tip{position:fixed;z-index:100;max-width:340px;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:12px;line-height:1.65;box-shadow:0 10px 30px rgba(0,0,0,.22);display:none;pointer-events:none}
   [data-aug-id]{cursor:help}
-  .pi2{display:inline-flex;align-items:center;gap:6px}
-  .pi2 .rk2{color:var(--mut2);font-variant-numeric:tabular-nums;font-size:11px;width:12px;text-align:right}
-  .pi2.best .rk2{color:var(--fg)}
-  .pi2.best .nm2{color:var(--fg);font-weight:600}
-  .pi2 .ico{width:18px;height:18px;border-radius:4px}
-  .pi2 em{font-style:normal;color:var(--mut);font-size:11px}
-  .pi2.dim{color:var(--mut2)}
-
   /* 推荐行 */
   .picks{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;padding-top:2px}
   .plabel{font-size:10.5px;letter-spacing:1px;color:var(--mut2);text-transform:uppercase}
@@ -553,16 +522,14 @@
   body{font-size:15px;font-weight:450}
   .brand b{font-size:16px}
   .brand span,.ghost{font-size:13px}
-  .top-search .search,.pick-input,.aug-filter{font-size:14.5px}
+  .top-search .search,.aug-filter{font-size:14.5px}
   .sres .r{font-size:14.5px}
   .sres .r .wr{font-size:13px}
   .hint,.count{font-size:13px}
-  .pick-res{font-size:14px}
   .pi{font-size:14.5px}
-  .pi em,.pi2 em,.pi2 .rk2{font-size:13px}
+  .pi em{font-size:13px}
   .plabel{font-size:12px}
   .slider,.chk{font-size:14px}
-  .linkbtn{font-size:13.5px}
   .chip{font-size:13.5px}
   .build-tabs .chip{font-size:12.5px;padding:3px 9px}
   .build-tips{font-size:13px}
@@ -678,28 +645,6 @@
   </aside>
 
   <section class="main">
-    <div class="picker-block">
-      <div class="picker-head">
-        <div class="picker-title">三选一</div>
-        <div class="picker-sub-row">刷新：开局 3 级 · 7 级 · 11 级 · 15 级</div>
-        <div class="picker-actions">
-          <div class="seg pills mini" id="riskSeg">
-            <button data-risk="steady" title="优先 AramMeta 置信下限，小样本扣分">稳健</button>
-            <button data-risk="balanced" class="on" title="当前综合分（胜率权重 + 选取率）">均衡</button>
-            <button data-risk="upside" title="优先 AramMeta lift，允许小样本高上限">搏上限</button>
-          </div>
-          <button id="pickClear" class="linkbtn" hidden>清空</button>
-        </div>
-      </div>
-      <div class="pick-field">
-        <svg class="pick-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-          <circle cx="11" cy="11" r="7" /><path d="m20 20-3.4-3.4" />
-        </svg>
-        <input id="pickInput" class="pick-input" placeholder="中文 / 全拼 / 首字母，如 gsbq,dtmf,mscq" autocomplete="off" spellcheck="false">
-      </div>
-      <div class="pick-res" id="pickRes"></div>
-    </div>
-
     <div class="picks" id="picks"></div>
 
     <div class="filters">
@@ -758,8 +703,6 @@
     <details class="about">
       <summary>说明</summary>
       <p>综合分 = <code>α × z(胜率或增量) + (1−α) × z(选取率)</code>；α 为「胜率权重」，z 为当前筛选内的标准分。勾选「增量」时用海克斯胜率减去英雄整体胜率；「收缩」按 (胜率×场次 + 英雄胜率×150)/(场次+150) 向基准收缩，避免小样本极端值。</p>
-      <p>三选一：输入或粘贴局内出现的三个海克斯（逗号/空格分隔），按当前公式在「该英雄全部海克斯」里算综合分并排序，第一个即推荐；该英雄没有样本的会标出来。</p>
-      <p>三选一右上角可切排序偏好：<b>稳健</b> = 优先 AramMeta 置信下限、样本少扣分；<b>均衡</b> = 当前综合分；<b>搏上限</b> = 优先 AramMeta lift。AramMeta 数据是全局口径，不随出装流派变化。</p>
       <p>出装流派来自海斗一图流（haidou.zhishitft.cn）的公开出装数据，含核心装、出门装、召唤师技能与技能加点；海克斯胜率/选取率来自 aramhex-data（CC BY-NC 4.0，部分对局样本，非因果统计）。「提升」列来自 AramMeta（仅当前版本，样本非完整对局）：提升 = 该海克斯相对英雄基准的胜率增量，鼠标悬停可看置信下限、胜率与样本。图标来自 CommunityDragon / 游戏资源 / Data Dragon。</p>
     </details>
   </section>
@@ -884,7 +827,7 @@ const GLOBAL_AUGS = (() => {
   return rows;
 })();
 
-const state = { view: "home", homeTab: "heroes", homeRole: "all", homeRarity: "all", heroId: SOURCE.heroes[0].id, sort: "score", weight: 0.6, delta: true, rarity: "all", shrink: true, bigSample: false, nameQuery: "", searchOpen: false, searchHl: 0, builds: {}, augScope: "build", risk: "balanced" };
+const state = { view: "home", homeTab: "heroes", homeRole: "all", homeRarity: "all", heroId: SOURCE.heroes[0].id, sort: "score", weight: 0.6, delta: true, rarity: "all", shrink: true, bigSample: false, nameQuery: "", searchOpen: false, searchHl: 0, builds: {}, augScope: "build" };
 const ANNOUNCEMENTS = (typeof window !== "undefined" && window.HD_ANNOUNCEMENTS) ? window.HD_ANNOUNCEMENTS : { entries: [], balance: [] };
 const $ = s => document.querySelector(s);
 const nf = v => Number(v).toLocaleString("zh-CN");
@@ -997,21 +940,6 @@ function augMatchName(name, q){
   });
 }
 
-function levenshtein(a, b){
-  const m = a.length, n = b.length;
-  if (!m) return n;
-  if (!n) return m;
-  let prev = Array.from({ length: n + 1 }, (_, i) => i);
-  for (let i = 1; i <= m; i++){
-    const cur = [i];
-    for (let j = 1; j <= n; j++){
-      cur[j] = Math.min(prev[j] + 1, cur[j-1] + 1, prev[j-1] + (a[i-1] === b[j-1] ? 0 : 1));
-    }
-    prev = cur;
-  }
-  return prev[n];
-}
-
 /* 记住上次的状态：英雄、排序、品质、权重、开关、出装折叠 */
 const PREF_KEY = "hd-prefs-v8";
 function loadPrefs(){ try { return JSON.parse(localStorage.getItem(PREF_KEY)) || {}; } catch(_) { return {}; } }
@@ -1023,15 +951,13 @@ if (typeof prefs.weight === "number") state.weight = Math.min(1, Math.max(0, pre
 if (prefs.heroId && SOURCE.heroes.some(h => h.id === prefs.heroId)) state.heroId = prefs.heroId;
 if (prefs.builds && typeof prefs.builds === "object") state.builds = prefs.builds;
 if (prefs.augScope === "build" || prefs.augScope === "all") state.augScope = prefs.augScope;
-if (prefs.risk === "steady" || prefs.risk === "balanced" || prefs.risk === "upside") state.risk = prefs.risk;
-
 let saveTimer = null;
 function savePrefs(){
   try {
     localStorage.setItem(PREF_KEY, JSON.stringify({
       heroId: state.heroId, sort: state.sort, rarity: state.rarity, weight: state.weight,
       delta: state.delta, shrink: state.shrink, bigSample: state.bigSample, builds: state.builds,
-      augScope: state.augScope, risk: state.risk
+      augScope: state.augScope
     }));
   } catch(_) {}
 }
@@ -1081,18 +1007,6 @@ function amFor(hero, r){
   const h = AMETA.heroes[String(hero.id)];
   return h && h.augs ? (h.augs[String(r.id)] || null) : null;
 }
-function riskValue(r, hero, mode = state.risk){
-  const am = amFor(hero, r);
-  if (mode === "steady"){
-    if (am) return am[1]; // AramMeta 置信下限
-    return r.delta - ((r.games || 0) < 3000 ? 2 : 0);
-  }
-  if (mode === "upside"){
-    if (am) return am[0]; // AramMeta 提升上限
-    return r.delta + ((r.games || 0) < 3000 ? 1 : 0);
-  }
-  return r.score;
-}
 const AUG_META = (() => {
   const m = new Map();
   SOURCE.heroes.forEach(h => h.augments.forEach(a => m.set(String(a.id), { name: a.name, rarity: a.rarity })));
@@ -1109,12 +1023,6 @@ const AUG_BY_NAME = (() => {
   const m = new Map();
   AUG_META.forEach((v, id) => { if (v && v.name) m.set(v.name, { id: String(id), name: v.name, rarity: v.rarity || "" }); });
   return m;
-})();
-const NO_GLOBAL_STATS = (() => {
-  const raw = (typeof window !== "undefined" && window.HD_DATA && window.HD_DATA.augs) ? window.HD_DATA.augs : null;
-  const out = new Set();
-  if (raw) AUG_META.forEach((v, id) => { if (v && v.name && !raw[String(id)]) out.add(v.name); });
-  return out;
 })();
 function buildAugRows(build){
   if (!build || !build.augments) return null;
@@ -1161,123 +1069,6 @@ function computeRows(hero, opts = {}){
   });
 }
 const sortRows = rows => rows.slice().sort((a,b)=> b[state.sort]-a[state.sort] || b.games-a.games);
-
-/* 三选一推荐 */
-const ALL_NAMES = (() => {
-  const set = new Set();
-  SOURCE.heroes.forEach(h => h.augments.forEach(a => set.add(a.name)));
-  if (typeof window !== "undefined" && window.HD_DATA && window.HD_DATA.augs) {
-    Object.values(window.HD_DATA.augs).forEach(v => v && v[0] && set.add(v[0]));
-  }
-  AUG_META.forEach(v => { if (v && v.name) set.add(v.name); });
-  return [...set].sort((a,b)=> b.length - a.length);
-})();
-
-function parseAugs(text){
-  const s = String(text || "").replace(/[，,、;；\n\r\t]+/g, " ");
-  const found = [];
-  let i = 0;
-  while (i < s.length && found.length < 3){
-    let hit = null;
-    for (const n of ALL_NAMES){ if (s.startsWith(n, i)) { hit = n; break; } }
-    if (hit){ if (!found.includes(hit)) found.push(hit); i += hit.length; }
-    else i++;
-  }
-  const tokens = s.split(/\s+/).filter(Boolean);
-  if (found.length < 3){
-    for (const t of tokens){
-      if (found.length >= 3) break;
-      if (found.includes(t)) continue;
-      let n = ALL_NAMES.find(x => x === t) || ALL_NAMES.find(x => x.includes(t) || t.includes(x));
-      const lat = t.toLowerCase().replace(/[^a-z0-9]/g, "");
-      if (!n && lat){
-        n = ALL_NAMES.find(x => initials(x).startsWith(lat)) ||
-            ALL_NAMES.find(x => fullPy(x).startsWith(lat));
-      }
-      if (!n && lat){
-        // 容错：和首字母/全拼只差一个字母（如 dtmf vs ttmf）
-        let best = null, bestD = 99;
-        for (const x of ALL_NAMES){
-          const d = Math.min(levenshtein(lat, initials(x)), levenshtein(lat, fullPy(x)));
-          if (d < bestD){ bestD = d; best = x; }
-        }
-        if (best && bestD <= 1) n = best;
-      }
-      if (n && !found.includes(n)) found.push(n);
-    }
-  }
-  const unknown = [];
-  for (const t of tokens){
-    const lat = t.toLowerCase().replace(/[^a-z0-9]/g, "");
-    if (lat){
-      const hit = found.some(n => initials(n).startsWith(lat) || fullPy(n).startsWith(lat) || levenshtein(lat, initials(n)) <= 1);
-      if (!hit) unknown.push(t);
-      continue;
-    }
-    const meaningful = t.replace(/[^A-Za-z0-9\u3400-\u9fff]/g, "");
-    if (!meaningful) continue;
-    // 纯中文 token 可能只是某个带空格/标点的已识别名称的一部分
-    if (found.some(n => n.includes(t))) continue;
-    let rest = t;
-    for (const n of [...found].sort((a,b)=>b.length-a.length)) rest = rest.split(n).join("");
-    if (rest.replace(/[^A-Za-z0-9\u3400-\u9fff]/g, "")) unknown.push(t);
-  }
-  return { names: found, unknown };
-}
-
-const currentHero = () => SOURCE.heroes.find(h => h.id === state.heroId) || SOURCE.heroes[0];
-
-function renderPick(){
-  const hero = currentHero();
-  $("#pickClear").hidden = !$("#pickInput").value.trim();
-  const parsed = parseAugs($("#pickInput").value);
-  const names = parsed.names;
-  const picksEl = document.querySelector(".picks");
-  if (picksEl) picksEl.style.display = names.length ? "none" : "";
-  const box = $("#pickRes");
-  if (!names.length){
-    box.innerHTML = parsed.unknown.length
-      ? '<span style="color:var(--mut2)">未识别：' + parsed.unknown.join("、") + '</span>'
-      : '<span style="color:var(--mut2)">输入或粘贴三个海克斯，第一个就是推荐</span>';
-    return 0;
-  }
-  const all = computeRows(hero, { all: true });
-  const map = new Map(all.map(r => [r.name, r]));
-  const mode = state.risk;
-  const scored = names.filter(n => map.has(n))
-    .map(n => ({ name: n, row: map.get(n), rv: riskValue(map.get(n), hero, mode) }))
-    .sort((a,b)=> b.rv - a.rv || b.row.score - a.row.score);
-  const unknown = names.filter(n => !map.has(n));
-  const parts = scored.map((x, i) => {
-    const r = x.row;
-    const am = amFor(hero, r);
-    const signed = v => (v >= 0 ? "+" : "") + v.toFixed(1);
-    let meta;
-    if (mode === "steady"){
-      meta = (am ? "LCB " : "稳健 ") + signed(x.rv) + " · 样本 " + fmt(am ? am[3] : r.games) + " · 胜率 " + (am ? am[2] : r.eff).toFixed(1) + "%";
-    } else if (mode === "upside"){
-      meta = (am ? "上限 " : "提升 ") + signed(x.rv) + " · 样本 " + fmt(am ? am[3] : r.games) + " · 胜率 " + (am ? am[2] : r.eff).toFixed(1) + "%";
-    } else {
-      meta = r.score.toFixed(2) + " · 胜率 " + r.eff.toFixed(1) + "% · " + signed(r.delta);
-    }
-    const tags = [];
-    if (am && am[3] > 0 && am[3] < 3000) tags.push('<span class="risk-tag">样本少</span>');
-    if (mode === "steady" && x.rv < 0) tags.push('<span class="risk-tag">不稳</span>');
-    if (mode === "upside" && am && am[1] < 0) tags.push('<span class="risk-tag">高风险</span>');
-    const title = am
-      ? "Data: AramMeta（全局）· lift " + signed(am[0]) + " · LCB " + signed(am[1]) + " · 胜率 " + am[2].toFixed(1) + "% · 样本 " + fmt(am[3])
-      : "AramMeta 无该海克斯样本";
-    return '<span class="pi2 ' + (i === 0 ? "best" : "") + '" data-aug-id="' + r.id + '" title="' + title + '"><span class="rk2">' + (i + 1) + '</span>' + icon(r) +
-      '<span class="nm2">' + x.name + tags.join("") + '</span><em>' + meta + '</em></span>';
-  });
-  const missing = unknown.map(n => '<span class="pi2 dim"><span class="rk2">–</span><span class="nm2">' + n + '</span><em>' + (NO_GLOBAL_STATS.has(n) ? "数据源未收录" : "该英雄无样本") + '</em></span>');
-  const tips = [];
-  if (names.length < 3) tips.push("已识别 " + names.length + "/3");
-  if (parsed.unknown.length) tips.push("未识别：" + parsed.unknown.join("、"));
-  const tip = tips.length ? '<span style="color:var(--mut2);font-size:11px">' + tips.join(" · ") + '</span>' : "";
-  box.innerHTML = parts.concat(missing, tip).join("") || '<span style="color:var(--mut2)">没识别到海克斯名</span>';
-  return names.length;
-}
 
 function icon(a, cls){
   const rar = a.rarity === "棱彩" ? "prismatic" : a.rarity === "黄金" ? "gold" : a.rarity === "白银" ? "silver" : "";
@@ -1950,16 +1741,14 @@ function render(){
   const rows = computeRows(hero);
   const sorted = sortRows(rows);
 
-  // 推荐行：按当前风险偏好取前三
-  const top = allRows.slice().sort((a,b)=> riskValue(b, hero) - riskValue(a, hero)).slice(0,3);
+  // 推荐行：综合分前三
+  const top = allRows.slice().sort((a,b)=> b.score - a.score).slice(0,3);
   $("#picks").innerHTML = '<span class="plabel">推荐</span>' + top.map(r =>
     '<span class="pi" data-aug-id="' + r.id + '">' + icon(r) + '<span>' + r.name + '</span><em>' + r.score.toFixed(2) + '</em></span>'
   ).join("");
 
   renderExtras(hero);
   renderQuickStart(hero);
-  const pickCount = renderPick();
-  document.querySelector(".picks").style.display = pickCount ? "none" : "";
 
   // 表格
   const tb = $("#tbody");
@@ -1999,7 +1788,6 @@ function render(){
   const canBuild = !!buildAugRows(currentBuild(hero));
   $("#scopeSeg").hidden = !canBuild;
   document.querySelectorAll("#scopeSeg button").forEach(b => b.classList.toggle("on", b.dataset.scope === (canBuild ? state.augScope : "all")));
-  document.querySelectorAll("#riskSeg button").forEach(b => b.classList.toggle("on", b.dataset.risk === state.risk));
   syncSegThumbs();
   $("#weightVal").textContent = Math.round(state.weight*100) + "%";
   $("#weight").value = Math.round(state.weight*100);
@@ -2073,15 +1861,8 @@ document.addEventListener("mousedown", (e) => {
 $("#augFilter").addEventListener("input", (e) => { state.nameQuery = e.target.value.trim(); render(); });$("#augFilter").addEventListener("keydown", (e) => {
   if (e.key === "Escape"){ e.target.value = ""; state.nameQuery = ""; render(); e.target.blur(); }
 });
-$("#pickInput").addEventListener("input", renderPick);
-$("#pickClear").addEventListener("click", () => {
-  $("#pickInput").value = "";
-  renderPick();
-  $("#pickInput").focus();
-});
 document.querySelectorAll("#sortSeg button").forEach(b => b.addEventListener("click", () => { state.sort=b.dataset.sort; render(); }));
 document.querySelectorAll("#scopeSeg button").forEach(b => b.addEventListener("click", () => { state.augScope=b.dataset.scope; render(); }));
-document.querySelectorAll("#riskSeg button").forEach(b => b.addEventListener("click", () => { state.risk=b.dataset.risk; render(); }));
 document.querySelectorAll("#raritySeg button").forEach(b => b.addEventListener("click", () => { state.rarity=b.dataset.rarity; render(); }));
 $("#weight").addEventListener("input", e => { state.weight = Number(e.target.value)/100; render(); });
 $("#delta").addEventListener("change", e => { state.delta = e.target.checked; render(); });
@@ -2192,7 +1973,7 @@ window.addEventListener("hashchange", () => {
     state.view = "home";
   }
 
-  // 分享/测试用：?q=ys 预填搜索，?pick=gsbq,dtmf 预填三选一
+// 分享/测试用：?q=ys 预填搜索
   const qParam = new URLSearchParams(location.search).get("q");
   const sp = new URLSearchParams(location.search);
   if (sp.get("tab") === "augments" || sp.get("tab") === "heroes" || sp.get("tab") === "updates") state.homeTab = sp.get("tab");
@@ -2222,16 +2003,9 @@ window.addEventListener("hashchange", () => {
   }
   const scParam = new URLSearchParams(location.search).get("scope");
   if (scParam === "build" || scParam === "all") state.augScope = scParam;
-  const riskParam = new URLSearchParams(location.search).get("risk");
-  if (["steady", "balanced", "upside"].includes(riskParam)) state.risk = riskParam;
-
-  // 支持 ?pick=海克斯1,海克斯2,海克斯3 直接预填（方便分享/收藏）
-  const pickParam = new URLSearchParams(location.search).get("pick");
-  if (pickParam) $("#pickInput").value = pickParam;
 
   // 带攻略/筛选参数的链接直接进攻略页，否则默认首页
-  if (pickParam || augParam || buildParam || scParam || riskParam ||
-      sp.has("rarity") || sp.has("sort") || sp.has("w")) {
+  if (augParam || buildParam || scParam || sp.has("rarity") || sp.has("sort") || sp.has("w")) {
     state.view = "guide";
   }
   if (state.view === "guide" && !$("#search").value){
