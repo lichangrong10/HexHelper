@@ -81,33 +81,18 @@ scripts/                数据更新与自检脚本
   fetch-destiny.js     AramMeta 命运之武器抓取脚本
   check-data.js        数据自检（流派/说明/备选三件套/图标/版本完整性）
 更新数据.bat           双击更新（Windows）
-更新数据-定时.bat      给计划任务用的版本
 THIRD_PARTY_NOTICES.md 第三方数据/素材来源与许可说明
 _hd_update/            更新缓存（压缩包缓存 3 天，可随时删）
 ```
 
 ## 更新数据
 
-1. **本机手动**：双击 `更新数据.bat`。需要 Node 18+；首次会下载约 22MB 数据包并补齐图标，最后跑一遍自检。更新成功后会同步生成 `data/announcements.js`、`data/hero-skills.js`，并尝试抓取本期 LoL Wiki 的平衡改动；首页「更新公告」可直接看到数据更新记录、数据源说明和削弱/增强条目。
+本项目只提供手动更新，不配置计划任务或自动更新。
+
+1. **手动更新**：双击 `更新数据.bat`。需要 Node 18+；首次会下载约 22MB 数据包并补齐图标，最后跑一遍自检。更新成功后会同步生成 `data/announcements.js`、`data/hero-skills.js`，并尝试抓取本期 LoL Wiki 的平衡改动；首页「更新公告」可直接看到数据更新记录、数据源说明和削弱/增强条目。
 2. **版本大更新**：先删掉整个 `_hd_update/` 再运行，避免 3 天缓存导致版本号没变；跑完按 `Ctrl+F5` 刷新。
-3. **定时更新（可选）**：把 `更新数据-定时.bat` 加进 Windows 计划任务，见下。
 
 自检会检查英雄 / 海克斯 / 流派 / 备选核心三件套 / 图标 / AramMeta / 公告 / 海克斯说明 / 技能说明等覆盖；大部分外部数据源失败时页面仍可用，只是对应模块为空或偏旧。
-
-> 目前仓库没有配置 GitHub Actions 自动更新；要自动更新需自己加 workflow，或使用下面的计划任务。
-
-### 设置每周自动更新（可选）
-
-用管理员命令提示符：
-
-```bat
-schtasks /Create /TN "HexHelper数据更新" /TR "\"<项目目录>\更新数据-定时.bat\"" /SC WEEKLY /D MON /ST 09:00 /F
-```
-
-- 路径按实际位置改；`/D MON` 是每周一，`/ST 09:00` 是早上 9 点
-- 手动触发一次：`schtasks /Run /TN "HexHelper数据更新"`
-- 删除任务：`schtasks /Delete /TN "HexHelper数据更新" /F`
-- 日志：`_hd_update\update.log`
 
 ### 需要手动维护的部分
 
