@@ -1,6 +1,6 @@
 /**
  * HexHelper · 出装流派抓取（海斗一图流）
- * 产物：data/builds.js（window.HD_BUILDS = { heroId: [ {key,name,sample,pick,win,core,starter,rec,tips} ] }）
+ * 产物：写入 data/hexhelper.sqlite（hero_id → [{key,name,sample,pick,win,core,starter,rec,tips}]）
  *
  * 用法：
  *   node scripts/fetch-builds.js
@@ -11,10 +11,10 @@
 
 const fs = require("fs");
 const path = require("path");
+const hexdb = require("./db");
 
 const ROOT = path.join(__dirname, "..");
 const CACHE = path.join(ROOT, "_hd_update", "haidou");
-const OUT = path.join(ROOT, "data", "builds.js");
 const BASE = "https://haidou.zhishitft.cn";
 const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) HaidouHelper/1.0";
 const CACHE_DAYS = 7;
@@ -200,15 +200,8 @@ function buildFrom(raw, heroSummary) {
     }
 
     if (heroCount < 100) throw new Error(`只解析到 ${heroCount} 个英雄，判定失败`);
-    const json = JSON.stringify(out);
-    fs.writeFileSync(
-      OUT,
-      "/* 自动生成，请勿手改。来源：海斗一图流（haidou.zhishitft.cn），仅个人参考 */\n" +
-        "window.HD_BUILDS=" + json + ";\n" +
-        "window.HD_SKILL=" + JSON.stringify(skill) + ";\n",
-      "utf8"
-    );
-    log(`完成（${mode}）：${heroCount} 个英雄 / ${buildCount} 套流派 → ${OUT}（${(fs.statSync(OUT).size / 1024).toFixed(0)} KB）`);
+    hexdb.saveBuilds(out, skill);
+    log(`完成（${mode}）：${heroCount} 个英雄 / ${buildCount} 套流派 → data/hexhelper.sqlite`);
 
     const ids = [];
     for (const builds of Object.values(out)) {

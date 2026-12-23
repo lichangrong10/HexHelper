@@ -3,7 +3,8 @@
  *
  * 数据来源：LoL Wiki 的补丁页（ARAM: Mayhem 段落）。
  * 只提取带明确“旧值 ⇒ 新值”的英雄 / 海克斯改动，自动映射中文名并写入
- * data/announcements.js 的 balance 数组；抓不到就跳过，不猜测。
+ * SQLite 公告的 balance 数组；手动补录放在 data/announcements-balance.json。
+ * 抓不到就跳过，不猜测。
  *
  * 用法：node scripts/fetch-balance-notes.js
  * 由 update-data.js 在生成公告后自动调用；失败不影响数据更新。
@@ -13,27 +14,13 @@
 const fs = require("fs");
 const path = require("path");
 const { execFileSync } = require("child_process");
+const hexdb = require("./db");
 
 const ROOT = path.join(__dirname, "..");
-const DATA_JS = path.join(ROOT, "data", "data.js");
-const ANN_JS = path.join(ROOT, "data", "announcements.js");
 const CACHE = path.join(ROOT, "_hd_update");
 const API = "https://wiki.leagueoflegends.com/en-us/api.php?action=parse&prop=wikitext&format=json&formatversion=2&page=";
 
 function log(...args) { console.log("[公告]", ...args); }
-
-function readWindowVar(file, name) {
-  try {
-    const text = fs.readFileSync(file, "utf8");
-    const at = text.indexOf(name + "=");
-    if (at < 0) return null;
-    const start = at + name.length + 1;
-    const end = text.lastIndexOf(";");
-    return JSON.parse(text.slice(start, end).trim());
-  } catch (_) {
-    return null;
-  }
-}
 
 function findEdge() {
   const roots = [
@@ -336,8 +323,8 @@ async function getAugmentMap() {
 }
 
 (async () => {
-  const data = readWindowVar(DATA_JS, "window.HD_DATA");
-  if (!data) { log("没有读到 data/data.js，跳过"); return; }
+  const data = hexdb.loadCoreData();
+  if (!data) { log("没有读到数据库里的英雄数据，跳过"); return; }
 
   const page = await resolvePage(data.patch);
   if (!page) { log("没有找到对应补丁页（尝试过 V" + data.patch + "），跳过"); return; }
@@ -393,7 +380,7 @@ async function getAugmentMap() {
 
   if (!items.length) { log("补丁页没有解析到明确的平衡改动，保留现有公告"); return; }
 
-  const ann = readWindowVar(ANN_JS, "window.HD_ANNOUNCEMENTS") || {};
+  const ann = hexdb.loadAnnouncements() || {};
   const oldBalance = Array.isArray(ann.balance) ? ann.balance : [];
   const localize = (b) => {
     if (!b || typeof b !== "object") return b;
@@ -413,11 +400,17 @@ async function getAugmentMap() {
   const kept = oldBalance
     .filter((b) => !(b && b.auto && String(b.patch) === String(data.patch)))
     .map(localize);
-  ann.balance = kept.concat(items);
-  const text = "/* 自动生成，请勿手改。更新公告；数据来源 aramhex-data（CC BY-NC 4.0） */\n" +
-    "window.HD_ANNOUNCEMENTS=" + JSON.stringify(ann) + ";\n";
-  fs.mkdirSync(path.dirname(ANN_JS), { recursive: true });
-  fs.writeFileSync(ANN_JS, text, "utf8");
+  let manuals = [];
+  try {
+    const raw = JSON.parse(fs.readFileSync(path.join(ROOT, "data", "announcements-balance.json"), "utf8"));
+    if (Array.isArray(raw)) manuals = raw;
+  } catch (_) {}
+  const keyOf = (b) => [b && b.patch, b && b.category, (b && (b.id || b.name)) || "", (b && b.detail) || ""].join("|");
+  const merged = kept.concat(items);
+  const seen = new Set(merged.map(keyOf));
+  manuals.forEach((b) => { if (b && !seen.has(keyOf(b))) merged.push(b); });
+  ann.balance = merged;
+  hexdb.saveAnnouncements(ann);
   log("写入 " + items.length + " 条平衡改动（" + page.title + "）");
 })().catch((e) => {
   log("抓取失败（不影响数据）：" + (e && e.message ? e.message : e));

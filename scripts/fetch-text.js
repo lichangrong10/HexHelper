@@ -1,7 +1,7 @@
 /**
  * HexHelper · 海克斯说明抓取
  * 来源：aramgg 的海克斯列表页（title 属性里带完整说明）
- * 产物：data/augment-text.js（window.HD_AUG_TEXT = {id: "说明"}）
+ * 产物：写入 data/hexhelper.sqlite 的海克斯说明（id → 说明）
  *
  * 用法：node scripts/fetch-text.js（一般由 update-data.js 自动调用）
  */
@@ -9,11 +9,11 @@
 
 const fs = require("fs");
 const path = require("path");
+const hexdb = require("./db");
 
 const ROOT = path.join(__dirname, "..");
 const CACHE = path.join(ROOT, "_hd_update");
 const HTML_FILE = path.join(CACHE, "augments.html");
-const OUT = path.join(ROOT, "data", "augment-text.js");
 const URL = "https://aramgg.com/zh-CN/augments/";
 const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) HaidouHelper/1.0";
 const CACHE_DAYS = 7;
@@ -84,14 +84,8 @@ function clean(s) {
     for (const [id, text] of Object.entries(FALLBACK)) if (!map[id]) map[id] = text;
     const ids = Object.keys(map).sort((a, b) => Number(a) - Number(b));
     if (ids.length < 100) throw new Error("只解析到 " + ids.length + " 条说明");
-    const body = JSON.stringify(Object.fromEntries(ids.map((id) => [id, map[id]])));
-    fs.writeFileSync(
-      OUT,
-      "/* 自动生成，请勿手改。来源：aramgg 海克斯列表页（游戏内说明）；4 条缺失说明补充自 ARAMKit；仅个人参考 */\n" +
-        "window.HD_AUG_TEXT=" + body + ";\n",
-      "utf8"
-    );
-    log("完成：海克斯说明 " + ids.length + " 条 → " + OUT + "（" + (fs.statSync(OUT).size / 1024).toFixed(0) + " KB）");
+    hexdb.saveAugText(Object.fromEntries(ids.map((id) => [id, map[id]])));
+    log("完成：海克斯说明 " + ids.length + " 条 → data/hexhelper.sqlite");
   } catch (e) {
     console.error("[说明] 失败：" + e.message + "（不影响其他功能）");
     process.exit(0);

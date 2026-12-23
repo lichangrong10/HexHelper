@@ -11,24 +11,18 @@
 
 const fs = require("fs");
 const path = require("path");
+const hexdb = require("./db");
 
 const ROOT = path.join(__dirname, "..");
 const CACHE = path.join(ROOT, "_hd_update");
-const OUT = path.join(ROOT, "data", "ameta.js");
-const DATA_JS = path.join(ROOT, "data", "data.js");
 const URL = "https://arammeta.com/api/champions/augment-stats.json";
 const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) HaidouHelper/1.0";
 
 const log = (...a) => console.log(...a);
 
 function readPatch() {
-  try {
-    const txt = fs.readFileSync(DATA_JS, "utf8");
-    const m = txt.match(/"patch"\s*:\s*"([^"]+)"/);
-    return m ? m[1] : "unknown";
-  } catch (_) {
-    return "unknown";
-  }
+  const data = hexdb.loadCoreData();
+  return (data && data.patch) || "unknown";
 }
 
 async function get(url, retries = 3) {
@@ -91,14 +85,9 @@ async function get(url, retries = 3) {
     source: "AramMeta",
     heroes,
   };
-  fs.writeFileSync(
-    OUT,
-    "/* Data: AramMeta (https://arammeta.com) · 仅当前版本 · 聚合后用于展示，不保存原始表 */\n" +
-      "window.HD_AMETA=" + JSON.stringify(payload) + ";\n",
-    "utf8"
-  );
+  hexdb.saveAmeta(payload);
 
-  log("[AramMeta] 完成：英雄 " + Object.keys(heroes).length + " 个，英雄×海克斯 " + pairs + " 条 → data/ameta.js（" + (fs.statSync(OUT).size / 1024).toFixed(0) + " KB）");
+  log("[AramMeta] 完成：英雄 " + Object.keys(heroes).length + " 个，英雄×海克斯 " + pairs + " 条 → data/hexhelper.sqlite");
 })().catch((e) => {
   console.error("[AramMeta] 失败（不影响数据更新）：" + (e && e.message));
   process.exit(0);

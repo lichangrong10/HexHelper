@@ -2,7 +2,7 @@
  * HexHelper · 数据自检
  *
  * 在 update-data.js 最后运行，检查：
- *  - data/data.js / data/builds.js / data/ameta.js 是否可读
+ *  - data/hexhelper.sqlite 是否可读
  *  - 每个英雄是否有出装流派、每套流派是否有核心装和海克斯样本
  *  - 海克斯 / 装备 / 技能图标是否齐全
  *  - 数据版本是否一致
@@ -13,19 +13,11 @@
 
 const fs = require("fs");
 const path = require("path");
+const { DatabaseSync } = require("node:sqlite");
 
 const ROOT = path.join(__dirname, "..");
+const DB_PATH = path.join(ROOT, "data", "hexhelper.sqlite");
 const log = (...a) => console.log(...a);
-
-function readJs(file, globalName) {
-  const txt = fs.readFileSync(file, "utf8");
-  const mark = "window." + globalName + "=";
-  const i = txt.indexOf(mark);
-  if (i < 0) throw new Error(path.basename(file) + " 缺少 " + mark);
-  const start = i + mark.length;
-  const end = txt.indexOf(";\n", start);
-  return JSON.parse(txt.slice(start, end < 0 ? txt.length : end));
-}
 
 function countPng(dir) {
   if (!fs.existsSync(dir)) return 0;
@@ -37,30 +29,80 @@ function countPng(dir) {
   return n;
 }
 
+function parseJson(text, fallback) {
+  if (!text) return fallback;
+  try { return JSON.parse(text); } catch (_) { return fallback; }
+}
+
+function loadFromDb() {
+  if (!fs.existsSync(DB_PATH)) throw new Error("缺少 data/hexhelper.sqlite");
+  const db = new DatabaseSync(DB_PATH, { readOnly: true });
+  try {
+    const kv = (key) => {
+      const row = db.prepare("SELECT value FROM kv WHERE key = ?").get(key);
+      return row ? JSON.parse(row.value) : null;
+    };
+    const meta = kv("meta");
+    if (!meta) throw new Error("数据库缺少 meta");
+    const heroes = db.prepare("SELECT payload FROM heroes ORDER BY rank ASC").all()
+      .map((row) => JSON.parse(row.payload));
+    const data = Object.assign({}, meta, { heroes });
+    const builds = {};
+    const skill = {};
+    const ametaHeroes = {};
+    const bootsHeroes = {};
+    const heroSkills = {};
+    for (const row of db.prepare("SELECT * FROM hero_guide").all()) {
+      builds[row.hero_id] = parseJson(row.builds, []);
+      if (row.skill_order) skill[row.hero_id] = row.skill_order;
+      if (row.ameta) ametaHeroes[row.hero_id] = parseJson(row.ameta, null);
+      if (row.boots) bootsHeroes[row.hero_id] = parseJson(row.boots, null);
+      if (row.skills) heroSkills[row.hero_id] = parseJson(row.skills, null);
+    }
+    const ametaMeta = kv("ameta_meta");
+    const bootsMeta = kv("boots_meta");
+    return {
+      data,
+      builds,
+      skill,
+      ameta: ametaMeta ? Object.assign({}, ametaMeta, { heroes: ametaHeroes }) : null,
+      bootsData: bootsMeta ? Object.assign({}, bootsMeta, { heroes: bootsHeroes }) : null,
+      destinyData: kv("destiny"),
+      announcements: kv("announcements"),
+      augText: kv("aug_text"),
+      heroSkills,
+    };
+  } finally {
+    db.close();
+  }
+}
+
 let problems = 0;
 let warns = 0;
 const issue = (msg) => { problems++; log("  [问题] " + msg); };
 const warn = (msg) => { warns++; log("  [提示] " + msg); };
 
 try {
-  const data = readJs(path.join(ROOT, "data", "data.js"), "HD_DATA");
-  const builds = readJs(path.join(ROOT, "data", "builds.js"), "HD_BUILDS");
-  const skill = readJs(path.join(ROOT, "data", "builds.js"), "HD_SKILL");
-  let ameta = null;
-  try { ameta = readJs(path.join(ROOT, "data", "ameta.js"), "HD_AMETA"); } catch (_) { warn("data/ameta.js 不存在或无法解析，提升列会为空"); }
-  let bootsData = null;
-  try { bootsData = readJs(path.join(ROOT, "data", "boots.js"), "HD_BOOTS"); } catch (_) { warn("data/boots.js 不存在或无法解析，鞋子对比会回退到单双"); }
-  let destinyData = null;
-  try { destinyData = readJs(path.join(ROOT, "data", "destiny.js"), "HD_DESTINY"); } catch (_) { warn("data/destiny.js 不存在或无法解析，命运之武器会隐藏"); }
-  let announcements = null;
-  try { announcements = readJs(path.join(ROOT, "data", "announcements.js"), "HD_ANNOUNCEMENTS"); } catch (_) { warn("data/announcements.js 不存在或无法解析，更新公告页会为空"); }
-  let augText = null;
-  try { augText = readJs(path.join(ROOT, "data", "augment-text.js"), "HD_AUG_TEXT"); } catch (_) { warn("data/augment-text.js 不存在或无法解析，海克斯说明浮层会为空"); }
-  let heroSkills = null;
-  try { heroSkills = readJs(path.join(ROOT, "data", "hero-skills.js"), "HD_SKILLS"); } catch (_) { warn("data/hero-skills.js 不存在或无法解析，技能介绍会缺少技能说明"); }
+  const loaded = loadFromDb();
+  const data = loaded.data;
+  const builds = loaded.builds;
+  const skill = loaded.skill;
+  const ameta = loaded.ameta;
+  const bootsData = loaded.bootsData;
+  const destinyData = loaded.destinyData;
+  const announcements = loaded.announcements;
+  const augText = loaded.augText;
+  const heroSkills = loaded.heroSkills;
+
+  if (!ameta) warn("数据库里没有 AramMeta 提升数据，提升列会为空");
+  if (!bootsData) warn("数据库里没有鞋子对比，鞋子会回退到单双");
+  if (!destinyData) warn("数据库里没有命运之武器，对应栏目会隐藏");
+  if (!announcements) warn("数据库里没有更新公告，公告页会为空");
+  if (!augText || !Object.keys(augText).length) warn("数据库里没有海克斯说明，浮层会为空");
+  if (!heroSkills || !Object.keys(heroSkills).length) warn("数据库里没有技能说明，技能介绍会缺少说明");
 
   const heroIds = data.heroes.map((h) => String(h.i));
-  log("[自检] 英雄 " + heroIds.length + "，海克斯 " + Object.keys(data.augs).length + "，流派 " + Object.values(builds).reduce((n, l) => n + l.length, 0));
+  log("[自检] 英雄 " + heroIds.length + "，海克斯 " + Object.keys(data.augs || {}).length + "，流派 " + Object.values(builds).reduce((n, l) => n + l.length, 0));
 
   let buildCount = 0, augPairs = 0, heroNoBuild = 0, bootCount = 0;
   for (const id of heroIds) {
@@ -79,13 +121,12 @@ try {
   if (heroNoBuild) issue(heroNoBuild + " 个英雄没有出装流派");
   log("[自检] 流派 " + buildCount + "，流派×海克斯 " + augPairs + " 条，鞋子 " + bootCount + " 套");
 
-  // 图标
   const icons = path.join(ROOT, "icons");
   const augDir = path.join(icons, "augments");
   const itemDir = path.join(icons, "items");
   const augFiles = new Set(fs.existsSync(augDir) ? fs.readdirSync(augDir).filter((f) => f.endsWith(".png")).map((f) => f.replace(".png", "")) : []);
   let missAug = 0;
-  for (const id of Object.keys(data.augs)) if (!augFiles.has(String(id))) missAug++;
+  for (const id of Object.keys(data.augs || {})) if (!augFiles.has(String(id))) missAug++;
   if (missAug) warn(missAug + " 个海克斯缺少本地图标（会回退通用/文字图）");
 
   const itemFiles = new Set(fs.existsSync(itemDir) ? fs.readdirSync(itemDir).filter((f) => f.endsWith(".png")).map((f) => f.replace(".png", "")) : []);
@@ -99,7 +140,7 @@ try {
   for (const h of data.heroes) for (const row of (Array.isArray(h.core) ? h.core : [])) {
     coreRows++;
     const ids = String(row[0] || "").split(",").filter(Boolean);
-    if (ids.length !== 3 || ids.some((id) => !data.items[id] || !itemFiles.has(String(id)))) missCore++;
+    if (ids.length !== 3 || ids.some((id) => !(data.items || {})[id] || !itemFiles.has(String(id)))) missCore++;
   }
   log("[自检] 备选核心三件套 " + coreRows + " 条" + (missCore ? "，异常 " + missCore + " 条" : ""));
   if (missCore) warn(missCore + " 条备选核心三件套缺少装备信息或图标");
@@ -117,12 +158,11 @@ try {
 
   log("[自检] 图标：海克斯 " + augFiles.size + "，装备 " + itemFiles.size + "，技能 " + countPng(path.join(icons, "skills")));
 
-  // 版本
   if (ameta) {
     if (ameta.patch && data.patch && ameta.patch !== data.patch) warn("AramMeta 版本 " + ameta.patch + " 与数据版本 " + data.patch + " 不一致");
     const amHeroes = Object.keys(ameta.heroes || {}).length;
     let amPairs = 0;
-    for (const h of Object.values(ameta.heroes || {})) amPairs += Object.keys(h.augs || {}).length;
+    for (const h of Object.values(ameta.heroes || {})) amPairs += Object.keys((h && h.augs) || {}).length;
     log("[自检] AramMeta 英雄 " + amHeroes + "，英雄×海克斯 " + amPairs + " 条");
     if (amHeroes < heroIds.length * 0.9) warn("AramMeta 英雄覆盖不足");
   }
@@ -130,7 +170,7 @@ try {
   if (bootsData) {
     const bootHeroes = Object.keys(bootsData.heroes || {}).length;
     let bootPairs = 0;
-    for (const l of Object.values(bootsData.heroes || {})) bootPairs += l.length;
+    for (const l of Object.values(bootsData.heroes || {})) bootPairs += (l || []).length;
     log("[自检] 鞋子对比英雄 " + bootHeroes + "，鞋子 " + bootPairs + " 条");
     if (bootHeroes < heroIds.length * 0.9) warn("鞋子对比英雄覆盖不足");
   }
@@ -153,7 +193,7 @@ try {
 
   if (augText) {
     let descMissing = 0;
-    for (const id of Object.keys(data.augs)) if (!augText[id]) descMissing++;
+    for (const id of Object.keys(data.augs || {})) if (!augText[id]) descMissing++;
     log("[自检] 海克斯说明 " + Object.keys(augText).length + " 条" + (descMissing ? "，缺少 " + descMissing + " 条" : ""));
     if (descMissing) warn(descMissing + " 个海克斯缺少说明");
   }

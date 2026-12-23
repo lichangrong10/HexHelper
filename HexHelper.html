@@ -764,14 +764,6 @@
 </footer>
 
 <script src="vendor/pinyin-pro.min.js"></script>
-<script src="data/augment-text.js"></script>
-<script src="data/builds.js"></script>
-<script src="data/ameta.js"></script>
-<script src="data/boots.js"></script>
-<script src="data/destiny.js"></script>
-<script src="data/data.js"></script>
-<script src="data/announcements.js"></script>
-<script src="data/hero-skills.js"></script>
 <script>
 "use strict";
 const RARITY_CN = { prismatic: "棱彩", gold: "黄金", silver: "白银" };
@@ -802,11 +794,12 @@ function normalizeHD(raw){
   };
 }
 
-const HAS_REAL = !!(typeof window !== "undefined" && window.HD_DATA);
-const SOURCE = HAS_REAL ? normalizeHD(window.HD_DATA) : DEMO;
+let HAS_REAL = false;
+let SOURCE = DEMO;
+let RAW_AUGS = {};
+let GLOBAL_AUGS = [];
 
-// 全局海克斯统计（按所有英雄的样本聚合）
-const GLOBAL_AUGS = (() => {
+function computeGlobalAugs(){
   const map = new Map();
   let totalGames = 0;
   for (const h of SOURCE.heroes){
@@ -840,10 +833,10 @@ const GLOBAL_AUGS = (() => {
     r.tier = i < 5 ? "T0" : i < n * 0.15 ? "T1" : i < n * 0.35 ? "T2" : i < n * 0.55 ? "T3" : i < n * 0.75 ? "T4" : "T5";
   });
   return rows;
-})();
+}
 
 const state = { view: "home", homeTab: "heroes", homeRole: "all", homeRarity: "all", heroId: SOURCE.heroes[0].id, sort: "score", weight: 0.6, delta: true, rarity: "all", shrink: true, bigSample: false, nameQuery: "", searchOpen: false, searchHl: 0, builds: {}, augScope: "build" };
-const ANNOUNCEMENTS = (typeof window !== "undefined" && window.HD_ANNOUNCEMENTS) ? window.HD_ANNOUNCEMENTS : { entries: [], balance: [] };
+let ANNOUNCEMENTS = { entries: [], balance: [] };
 const $ = s => document.querySelector(s);
 const nf = v => Number(v).toLocaleString("zh-CN");
 const fmt = v => (v >= 10000 ? (v / 10000).toFixed(1) + " 万" : nf(v));
@@ -963,9 +956,12 @@ if (["score","wr","pick"].includes(prefs.sort)) state.sort = prefs.sort;
 if (["all","棱彩","黄金","白银"].includes(prefs.rarity)) state.rarity = prefs.rarity;
 if (typeof prefs.weight === "number") state.weight = Math.min(1, Math.max(0, prefs.weight));
 ["delta","shrink","bigSample"].forEach(k => { if (typeof prefs[k] === "boolean") state[k] = prefs[k]; });
-if (prefs.heroId && SOURCE.heroes.some(h => h.id === prefs.heroId)) state.heroId = prefs.heroId;
 if (prefs.builds && typeof prefs.builds === "object") state.builds = prefs.builds;
 if (prefs.augScope === "build" || prefs.augScope === "all") state.augScope = prefs.augScope;
+function applyHeroPref(){
+  if (prefs.heroId && SOURCE.heroes.some(h => h.id === prefs.heroId)) state.heroId = prefs.heroId;
+  else if (SOURCE.heroes[0]) state.heroId = SOURCE.heroes[0].id;
+}
 let saveTimer = null;
 function savePrefs(){
   try {
@@ -984,7 +980,7 @@ function loadRecentHeroes(){
     return Array.isArray(arr) ? arr.filter(id => SOURCE.heroes.some(h => h.id === id)).slice(0, 5) : [];
   } catch (_) { return []; }
 }
-let recentHeroIds = loadRecentHeroes();
+let recentHeroIds = [];
 function renderRecentHeroes(){
   const box = $("#recentHeroes");
   if (!box) return;
@@ -1013,32 +1009,33 @@ function currentBuild(hero){
   const key = state.builds[hero.id] || list[0].key;
   return list.find(b => b.key === key) || list[0];
 }
-const AMETA = (typeof window !== "undefined" && window.HD_AMETA) ? window.HD_AMETA : null;
-const BOOTS = (typeof window !== "undefined" && window.HD_BOOTS) ? window.HD_BOOTS : null;
-const DESTINY = (typeof window !== "undefined" && window.HD_DESTINY) ? window.HD_DESTINY : null;
-const SKILLS = (typeof window !== "undefined" && window.HD_SKILLS) ? window.HD_SKILLS : {};
+let AMETA = { heroes: {} };
+let BOOTS = { heroes: {} };
+let DESTINY = null;
+let SKILLS = {};
+let SKILL_ORDER = {};
+let AUG_TEXT = {};
+const loadedHeroes = new Set();
 function amFor(hero, r){
   if (!AMETA || !AMETA.heroes) return null;
   const h = AMETA.heroes[String(hero.id)];
   return h && h.augs ? (h.augs[String(r.id)] || null) : null;
 }
-const AUG_META = (() => {
+let AUG_META = new Map();
+let AUG_BY_NAME = new Map();
+function rebuildAugMeta(){
   const m = new Map();
   SOURCE.heroes.forEach(h => h.augments.forEach(a => m.set(String(a.id), { name: a.name, rarity: a.rarity })));
-  const raw = (typeof window !== "undefined" && window.HD_DATA && window.HD_DATA.augs) ? window.HD_DATA.augs : {};
-  Object.entries(raw).forEach(([id, v]) => {
+  Object.entries(RAW_AUGS || {}).forEach(([id, v]) => {
     if (v && v[0] && !m.has(String(id))) m.set(String(id), { name: v[0], rarity: RARITY_CN[v[1]] || "" });
   });
-  // 数据源里偶尔漏掉的海克斯（aramhex 的 augments.json 没收录）
   const extra = { "1337": "尊我为王" };
   Object.entries(extra).forEach(([id, name]) => { if (!m.has(String(id))) m.set(String(id), { name, rarity: "棱彩" }); });
-  return m;
-})();
-const AUG_BY_NAME = (() => {
-  const m = new Map();
-  AUG_META.forEach((v, id) => { if (v && v.name) m.set(v.name, { id: String(id), name: v.name, rarity: v.rarity || "" }); });
-  return m;
-})();
+  AUG_META = m;
+  const byName = new Map();
+  AUG_META.forEach((v, id) => { if (v && v.name) byName.set(v.name, { id: String(id), name: v.name, rarity: v.rarity || "" }); });
+  AUG_BY_NAME = byName;
+}
 function buildAugRows(build){
   if (!build || !build.augments) return null;
   const rows = [];
@@ -1119,7 +1116,57 @@ function renderSearch(){
   });
 }
 
-function pickHero(id){
+async function fetchJson(url){
+  const r = await fetch(url, { cache: "no-store" });
+  if (!r.ok){
+    let msg = "请求失败 " + r.status;
+    try { const j = await r.json(); if (j && j.error) msg = j.error; } catch (_) {}
+    throw new Error(msg);
+  }
+  return r.json();
+}
+
+async function ensureHeroLoaded(id){
+  const hid = String(id);
+  if (!HAS_REAL || loadedHeroes.has(hid)) return;
+  const data = await fetchJson("/api/heroes/" + encodeURIComponent(hid));
+  BUILDS[hid] = data.builds || [];
+  SKILL_ORDER[hid] = data.skillOrder || null;
+  if (!BOOTS.heroes) BOOTS.heroes = {};
+  if (!AMETA.heroes) AMETA.heroes = {};
+  if (data.boots) BOOTS.heroes[hid] = data.boots;
+  if (data.ameta) AMETA.heroes[hid] = data.ameta;
+  if (data.skills) SKILLS[hid] = data.skills;
+  loadedHeroes.add(hid);
+}
+
+async function loadBootstrap(){
+  const [meta, heroesPayload, augPayload, destiny, announcements] = await Promise.all([
+    fetchJson("/api/meta"),
+    fetchJson("/api/heroes"),
+    fetchJson("/api/augments"),
+    fetchJson("/api/destiny"),
+    fetchJson("/api/announcements"),
+  ]);
+  RAW_AUGS = (augPayload && augPayload.augs) || meta.augs || {};
+  AUG_TEXT = (augPayload && augPayload.texts) || {};
+  DESTINY = destiny || null;
+  ANNOUNCEMENTS = announcements || { entries: [], balance: [] };
+  const raw = {
+    patch: meta.patch, updated: meta.updated, generatedAt: meta.generatedAt, coreAsOf: meta.coreAsOf,
+    matches: meta.matches, items: meta.items || {}, spells: meta.spells || {},
+    augs: RAW_AUGS, heroes: (heroesPayload && heroesPayload.heroes) || [],
+  };
+  if (!raw.heroes.length) throw new Error("数据库里没有英雄数据");
+  HAS_REAL = true;
+  SOURCE = normalizeHD(raw);
+  GLOBAL_AUGS = computeGlobalAugs();
+  rebuildAugMeta();
+  applyHeroPref();
+  recentHeroIds = loadRecentHeroes();
+}
+
+async function pickHero(id){
   state.heroId = id;
   state.view = "guide";
   state.searchOpen = false;
@@ -1128,6 +1175,7 @@ function pickHero(id){
   if (h) $("#search").value = h.short;
   const target = "#" + id;
   if (location.hash !== target) location.hash = target;
+  try { await ensureHeroLoaded(id); } catch (e) { console.error(e); }
   render();
 }
 
@@ -1142,7 +1190,7 @@ function showHomeTab(tab){
   window.scrollTo({ top: 0, behavior: "auto" });
 }
 
-const BUILDS = (typeof window !== "undefined" && window.HD_BUILDS) ? window.HD_BUILDS : {};
+let BUILDS = {};
 
 function buildItemIcon(id, name){
   return '<img src="icons/items/' + id + '.png" alt="" title="' + (name || id) + '" onerror="this.style.display=\'none\'">';
@@ -1336,7 +1384,7 @@ function renderExtras(hero){
       hcMetrics(s[3], pick, s[3] - hero.wr);
   }
 
-  const skill = (typeof window !== "undefined" && window.HD_SKILL) ? window.HD_SKILL[hero.id] : null;
+  const skill = SKILL_ORDER[hero.id] || null;
   const sec = $("#skillSec");
   if (skill){
     sec.hidden = false;
@@ -1641,7 +1689,7 @@ function renderHomeUpdates(){
     const newAugHtml = (Array.isArray(ch.addedAugs) ? ch.addedAugs : []).map((name) => {
       const meta = AUG_BY_NAME.get(name);
       if (!meta) return "";
-      const desc = (typeof window !== "undefined" && window.HD_AUG_TEXT && window.HD_AUG_TEXT[meta.id]) || "";
+      const desc = AUG_TEXT[meta.id] || "";
       return '<div class="update-new-aug">' +
         '<img src="icons/augments/' + escapeText(meta.id) + '.png" alt="" loading="lazy" onerror="this.style.visibility=\'hidden\'">' +
         '<div class="update-new-aug-body"><div class="update-new-aug-head"><b>' + escapeText(meta.name) + '</b>' +
@@ -1880,7 +1928,6 @@ $("#bigSample").addEventListener("change", e => { state.bigSample = e.target.che
 
 
 /* 海克斯说明浮层 */
-const AUG_TEXT = (typeof window !== "undefined" && window.HD_AUG_TEXT) ? window.HD_AUG_TEXT : {};
 const tipEl = document.createElement("div");
 tipEl.className = "tip";
 document.body.appendChild(tipEl);
@@ -1955,13 +2002,14 @@ $("#noticeLink").addEventListener("click", (e) => {
   showHomeTab("updates");
 });
 
-window.addEventListener("hashchange", () => {
+window.addEventListener("hashchange", async () => {
   const hash = (location.hash || "").replace(/^#/, "");
   const h = SOURCE.heroes.find((x) => x.id === hash);
   if (h){
     state.view = "guide";
     state.heroId = h.id;
     $("#search").value = h.short;
+    try { await ensureHeroLoaded(h.id); } catch (e) { console.error(e); }
   } else {
     state.view = "home";
     $("#search").value = "";
@@ -1971,7 +2019,19 @@ window.addEventListener("hashchange", () => {
   window.scrollTo({ top: 0, behavior: "auto" });
 });
 
-(function init(){
+(async function init(){
+  try {
+    await loadBootstrap();
+  } catch (e) {
+    HAS_REAL = false;
+    SOURCE = DEMO;
+    GLOBAL_AUGS = [];
+    $("#dataChip").textContent = "未连接数据库";
+    $("#footMeta").textContent = (location.protocol === "file:")
+      ? "请双击「启动.bat」，再通过本机服务打开页面。"
+      : ("无法从数据库读取数据：" + (e && e.message ? e.message : e) + "。请先运行「启动.bat」和「更新数据.bat」。");
+  }
+
   const hash = (location.hash||"").replace(/^#/,"");
   const hashHero = SOURCE.heroes.find(h => h.id === hash);
   if (hashHero){
@@ -2004,11 +2064,6 @@ window.addEventListener("hashchange", () => {
     state.nameQuery = augParam.trim();
   }
   const buildParam = new URLSearchParams(location.search).get("build");
-  if (buildParam){
-    const h = SOURCE.heroes.find(x => x.id === state.heroId);
-    const list = h ? (BUILDS[h.id] || []) : [];
-    if (list.some(b => b.key === buildParam)) state.builds[state.heroId] = buildParam;
-  }
   const scParam = new URLSearchParams(location.search).get("scope");
   if (scParam === "build" || scParam === "all") state.augScope = scParam;
 
@@ -2019,6 +2074,14 @@ window.addEventListener("hashchange", () => {
   if (state.view === "guide" && !$("#search").value){
     const h = SOURCE.heroes.find(x => x.id === state.heroId);
     if (h) $("#search").value = h.short;
+  }
+  if (state.view === "guide"){
+    try { await ensureHeroLoaded(state.heroId); } catch (e) { console.error(e); }
+  }
+  if (buildParam){
+    const h = SOURCE.heroes.find(x => x.id === state.heroId);
+    const list = h ? (BUILDS[h.id] || []) : [];
+    if (list.some(b => b.key === buildParam)) state.builds[state.heroId] = buildParam;
   }
 
   if (HAS_REAL){
@@ -2031,7 +2094,7 @@ window.addEventListener("hashchange", () => {
     $("#footMeta").textContent = "数据快照 " + (SOURCE.updated ? SOURCE.updated.slice(0,10) : "?") + (localText ? " · 本地更新于 " + localText : "");
   } else {
     $("#dataChip").textContent = "内置示例";
-    $("#footMeta").textContent = "未找到 data/data.js，当前为内置示例；运行「更新数据.bat」后刷新。";
+    if (!$("#footMeta").textContent) $("#footMeta").textContent = "当前为内置示例；请先运行「启动.bat」，再运行「更新数据.bat」后刷新。";
   }
   initSegSliders();
   initRailAccordion();

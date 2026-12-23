@@ -1,5 +1,8 @@
 _hd_update/
 *.log
+*.sqlite-wal
+*.sqlite-shm
+data/hexhelper.sqlite.tmp
 Thumbs.db
 .DS_Store
 .vscode/

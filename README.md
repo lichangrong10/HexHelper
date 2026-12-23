@@ -1,12 +1,12 @@
 # HexHelper
 
-HexHelper 是一个个人自用的《英雄联盟》海克斯大乱斗（ARAM Mayhem）海克斯选择助手。纯静态页面，克隆下来双击就能用，数据和图标都打包在仓库里，整个文件夹可以随便挪位置。
+HexHelper 是一个个人自用的《英雄联盟》海克斯大乱斗（ARAM Mayhem）海克斯选择助手。本机用一个 Node 服务同时提供页面和 SQLite 查询接口；数据和图标都打包在仓库里。
 
 ## 快速开始
 
-- 本机：双击 `HexHelper.html`
-- 新电脑：`git clone` 之后同样双击（数据与图标都在仓库里）
-- 手机/临时：部署到 GitHub Pages（见下）
+- 本机：先双击 `启动.bat`，浏览器会打开 `http://127.0.0.1:3780/HexHelper.html`
+- 新电脑：安装 Node 22.13+，`git clone` 之后同样双击 `启动.bat`（数据库与图标都在仓库里）
+- 需要 Node 22.13+（使用内置 `node:sqlite`）
 
 ## 功能
 
@@ -34,7 +34,7 @@ HexHelper 是一个个人自用的《英雄联盟》海克斯大乱斗（ARAM Ma
 
 ## 使用
 
-1. 双击「HexHelper.html」，默认进入「英雄梯度」首页。
+1. 双击「启动.bat」，默认进入「英雄梯度」首页。页面通过 `/api/...` 从 SQLite 读取数据。
 2. 首页顶部可切「英雄梯度 / 海克斯梯度」，更新公告点左上角铃铛图标：
    - 英雄梯度：按 T0–T5 展示全部英雄（T0 = 排名前 5），可按「全部 / 战士 / 刺客 / 法师 / 射手 / 坦克 / 辅助」筛选；点击英雄进入对应攻略
    - 更新公告：点左上角铃铛，查看最近的数据更新记录、样本量、数据源说明，以及自动抓取/可补录的英雄和海克斯平衡改动
@@ -52,22 +52,22 @@ HexHelper 是一个个人自用的《英雄联盟》海克斯大乱斗（ARAM Ma
 ## 目录结构
 
 ```
-HexHelper.html          主页面（入口，双击它）
-index.html             跳转页（GitHub Pages 根路径用）
-hextech_icon.svg               站点 logo / favicon
-data/                   生成数据目录（脚本更新，勿手改）
-  data.js              基础数据文件
-  builds.js            出装流派 + 各流派的海克斯样本
-  ameta.js             AramMeta 提升/置信下限（仅聚合结果）
-  boots.js             AramMeta 鞋子对比
-  destiny.js           AramMeta 命运之武器推荐
-  augment-text.js      海克斯效果说明
-  announcements.js     更新公告（脚本生成，balance 可手动补录）
-  hero-skills.js       被动与 Q/W/E/R 技能说明（Data Dragon 中文）
+启动.bat               启动本机服务（页面 + SQLite 接口）
+package.json           Node 版本约束与 npm start / update / check
+server.js              同一个进程提供静态页面和 /api 查询
+HexHelper.html         主页面
+index.html             根路径跳转到主页面
+hextech_icon.svg       站点 logo / favicon
+db/schema.sql          SQLite 建表语句
+data/                  生成数据目录
+  hexhelper.sqlite     页面唯一数据源（脚本写入，勿手改）
+  announcements-balance.json  手动补录的平衡改动
 icons/                 图标（champions/ 173 张，skills/ 865 张，augments/ 242 张，items/ 197 张，spells/ 34 张；少数无原画的海克斯用通用图标兜底）
 vendor/                第三方资源（pinyin-pro 拼音库、MiSans 字体，均本地自托管）
-scripts/                数据更新与自检脚本
-  update-data.js       数据更新入口（Node 18+）
+scripts/               数据更新、写库与自检脚本
+  db.js                SQLite 读写封装
+  update-data.js       数据更新入口（Node 22.13+）
+  write-db.js          合并 announcements-balance.json 到 SQLite
   fetch-icons.js       图标下载脚本
   fetch-text.js        海克斯说明抓取脚本
   fetch-skills.js      英雄技能说明抓取脚本
@@ -82,12 +82,21 @@ THIRD_PARTY_NOTICES.md 第三方数据/素材来源与许可说明
 _hd_update/            更新缓存（压缩包缓存 3 天，可随时删）
 ```
 
+页面读取的接口：
+
+- `GET /api/meta`
+- `GET /api/heroes`
+- `GET /api/heroes/:id`
+- `GET /api/augments`
+- `GET /api/announcements`
+- `GET /api/destiny`
+
 ## 更新数据
 
 本项目只提供手动更新，不配置计划任务或自动更新。
 
-1. **手动更新**：双击 `更新数据.bat`。需要 Node 18+；首次会下载约 22MB 数据包并补齐图标，最后跑一遍自检。更新成功后会同步生成 `data/announcements.js`、`data/hero-skills.js`，并尝试抓取本期 LoL Wiki 的平衡改动；首页「更新公告」可直接看到数据更新记录、数据源说明和削弱/增强条目。
-2. **版本大更新**：先删掉整个 `_hd_update/` 再运行，避免 3 天缓存导致版本号没变；跑完按 `Ctrl+F5` 刷新。
+1. **手动更新**：双击 `更新数据.bat`。需要 Node 22.13+；首次会下载约 22MB 数据包并补齐图标，抓取结果直接写入 `data/hexhelper.sqlite` 并跑一遍自检。更新成功后首页「更新公告」可直接看到数据更新记录、数据源说明和削弱/增强条目。
+2. **版本大更新**：先删掉整个 `_hd_update/` 再运行，避免 3 天缓存导致版本号没变；跑完后刷新已打开的页面。
 
 自检会检查英雄 / 海克斯 / 流派 / 备选核心三件套 / 图标 / AramMeta / 公告 / 海克斯说明 / 技能说明等覆盖；大部分外部数据源失败时页面仍可用，只是对应模块为空或偏旧。
 
@@ -95,7 +104,7 @@ _hd_update/            更新缓存（压缩包缓存 3 天，可随时删）
 
 - 乐队列表和效果：`HexHelper.html` 里的 `BANDS` 数组（当前 13 个乐队，Riot 改机制时手动改）
 - 新增英雄/海克斯后自检报缺时，补图标或等下一次更新
-- 平衡改动：`fetch-balance-notes.js` 会自动抓 LoL Wiki 的 `ARAM: Mayhem`；解析失败或要修正时，在 `data/announcements.js` 的 `balance` 数组补入 `{ patch, name, category: "hero"|"augment", change: "nerf"|"buff"|"adjust", detail }`，手动条目不会丢
+- 平衡改动：`fetch-balance-notes.js` 会自动抓 LoL Wiki 的 `ARAM: Mayhem`；解析失败或要修正时，在 `data/announcements-balance.json` 补入 `{ patch, name, category: "hero"|"augment", change: "nerf"|"buff"|"adjust", detail }`，再运行 `node scripts/write-db.js`，手动条目不会丢
 - Wiki 改版、版本页对不上或新名字没有映射时，公告页只显示数据更新记录，不会编造削弱/增强削弱/增强
 
 ## 公司 ↔ 家里 同步
@@ -117,7 +126,7 @@ git push -u origin main
 ```bash
 git clone https://github.com/<你的用户名>/<仓库名>.git
 cd <仓库名>
-start HexHelper.html
+启动.bat
 ```
 
 日常同步：
@@ -127,18 +136,11 @@ git pull                                            # 拉取另一台电脑推�
 git add -A && git commit -m "update" && git push    # 本地有改动时
 ```
 
-## 可选：部署到 GitHub Pages
-
-仓库 → Settings → Pages → Source 选 `Deploy from a branch` → 分支 `main`、目录 `/ (root)` → 保存。
-访问 `https://<用户名>.github.io/<仓库名>/`，`index.html` 会自动跳到主页面，手机也能用。
-
-注意：免费 Pages 需要公开仓库；数据是 CC BY-NC 4.0，图标版权归 Riot，公开前请自行确认。
-
 ## 常见问题
 
-- 打开是“内置示例 · 未找到 data/data.js”：先运行「更新数据.bat」。
+- 打开后提示未连接数据库：先运行「启动.bat」，确认地址是 `http://127.0.0.1:3780/HexHelper.html`。若提示缺少数据库，再运行「更新数据.bat」。
 - 更新失败：检查网络；GitHub 慢的话可重试，或手动把仓库压缩包放到 `_hd_update\aramhex-data.zip` 再运行脚本。
-- `node` 找不到：安装 Node 18+，或改 `更新数据.bat` 里的 `set "NODE=..."` 兜底路径。
+- `node` 找不到：安装 Node 22.13+，或改 `启动.bat` / `更新数据.bat` 里的 `set "NODE=..."` 兜底路径。
 - 版本号没变：删掉整个 `_hd_update` 再更新。
 - 图标显示成首字/通用图标：说明这张图标没下载到（个别新海克斯暂时官方没有图标），重新运行「更新数据.bat」会补齐；不影响数据。
 - 数据只统计部分对局，胜率和选择只是相关关系，不是因果；样本少的别当真。
@@ -158,7 +160,7 @@ git add -A && git commit -m "update" && git push    # 本地有改动时
 
 ## 版权、隐私与风险
 
-- 页面是纯静态页面，不收集、不上传任何使用数据，没有统计或广告脚本。
+- 页面只访问本机 `127.0.0.1` 上的 HexHelper 服务，不收集、不上传任何使用数据，没有统计或广告脚本。
 - 公开仓库时，git 提交记录里的作者名和邮箱会一起公开；上传前先检查 `git config user.name` / `user.email`，必要时改用 GitHub noreply 邮箱并重写历史。
 - 游戏图标、名称和部分文本版权归 Riot Games；本项目是非官方、非商业粉丝项目，未获 Riot 认可或授权，存在被要求下架的可能。
 - 数据来自 aramhex-data、AramMeta 等第三方，按各自条款使用；本仓库只做聚合整理，不保证准确性，也不构成官方数据。

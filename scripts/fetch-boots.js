@@ -2,7 +2,7 @@
  * HexHelper · 鞋子对比数据（AramMeta）
  *
  * 每个英雄从 AramMeta 英雄详情里取 boots.top（最多 3 双），
- * 生成紧凑的 data/boots.js；每个版本只抓一次，缓存到 _hd_update。
+ * 写入 data/hexhelper.sqlite；每个版本只抓一次，缓存到 _hd_update。
  *
  * 数据：Data: AramMeta (https://arammeta.com)
  */
@@ -10,22 +10,15 @@
 
 const fs = require("fs");
 const path = require("path");
+const hexdb = require("./db");
 
 const ROOT = path.join(__dirname, "..");
 const CACHE = path.join(ROOT, "_hd_update");
-const OUT = path.join(ROOT, "data", "boots.js");
-const DATA_JS = path.join(ROOT, "data", "data.js");
 const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) HaidouHelper/1.0";
 const CONCURRENCY = 4;
 
 const log = (...a) => console.log(...a);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-
-function readData() {
-  const txt = fs.readFileSync(DATA_JS, "utf8");
-  const i = txt.indexOf("window.HD_DATA=");
-  return JSON.parse(txt.slice(i + "window.HD_DATA=".length).replace(/;?\s*$/, ""));
-}
 
 async function get(url, retries = 2) {
   let last;
@@ -46,7 +39,8 @@ async function get(url, retries = 2) {
 }
 
 (async function main() {
-  const data = readData();
+  const data = hexdb.loadCoreData();
+  if (!data) throw new Error("没有读到数据库里的英雄数据");
   const patch = data.patch || "unknown";
   const itemName = data.items || {};
   const ids = data.heroes.map((h) => String(h.i));
@@ -94,14 +88,9 @@ async function get(url, retries = 2) {
   }
 
   const payload = { patch, updated: new Date().toISOString(), source: "AramMeta", heroes };
-  fs.writeFileSync(
-    OUT,
-    "/* Data: AramMeta (https://arammeta.com) · 鞋子对比（每英雄最多 3 双） */\n" +
-      "window.HD_BOOTS=" + JSON.stringify(payload) + ";\n",
-    "utf8"
-  );
+  hexdb.saveBoots(payload);
   const pairs = Object.values(heroes).reduce((n, l) => n + l.length, 0);
-  log("[鞋子] 完成：英雄 " + Object.keys(heroes).length + "，鞋子 " + pairs + " 条 → data/boots.js（" + (fs.statSync(OUT).size / 1024).toFixed(0) + " KB）");
+  log("[鞋子] 完成：英雄 " + Object.keys(heroes).length + "，鞋子 " + pairs + " 条 → data/hexhelper.sqlite");
 })().catch((e) => {
   console.error("[鞋子] 失败（不影响数据更新）：" + (e && e.message));
   process.exit(0);

@@ -3,7 +3,7 @@
  * 数据来源：https://github.com/czgreat/aramhex-data （CC BY-NC 4.0，非官方统计）
  * 用法：双击「更新数据.bat」，或命令行 node scripts/update-data.js
  *
- * 流程：下载仓库压缩包 → 解压 → 读取最新版本 JSON → 生成 data/data.js 和 data/announcements.js → 抓取平衡改动
+ * 流程：下载仓库压缩包 → 解压 → 读取最新版本 JSON → 写入 SQLite → 抓取平衡改动与配套数据 → 自检
  * 说明：压缩包/解压结果会缓存 3 天，重复运行不会反复下载。
  */
 "use strict";
@@ -11,6 +11,7 @@
 const fs = require("fs");
 const path = require("path");
 const { execFileSync } = require("child_process");
+const hexdb = require("./db");
 
 const IS_WIN = process.platform === "win32";
 const CURL = IS_WIN ? "curl.exe" : "curl";
@@ -21,8 +22,9 @@ const SCRIPT_DIR = __dirname;
 const CACHE = path.join(ROOT, "_hd_update");
 const ZIP = path.join(CACHE, "aramhex-data.zip");
 const REPO = path.join(CACHE, "repo");
-const OUT = path.join(ROOT, "data", "data.js");
+const DB_PATH = hexdb.DB_PATH;
 const ZIP_URL = "https://codeload.github.com/czgreat/aramhex-data/zip/refs/heads/main";
+const NODE_ARGS = ["--disable-warning=ExperimentalWarning"];
 const CACHE_DAYS = 3;
 const MIN_AUG_GAMES = 100; // 低于这个场次的海克斯直接丢弃（避免 1 场 100% 的噪音）
 
@@ -33,18 +35,8 @@ function readJson(file) {
   return JSON.parse(fs.readFileSync(file, "utf8"));
 }
 
-function readWindowVar(file, varName) {
-  try {
-    if (!fs.existsSync(file)) return null;
-    const text = fs.readFileSync(file, "utf8");
-    const at = text.indexOf(varName + "=");
-    if (at < 0) return null;
-    const start = at + varName.length + 1;
-    const end = text.lastIndexOf(";");
-    return JSON.parse(text.slice(start, end).trim());
-  } catch (_) {
-    return null;
-  }
+function runScript(name) {
+  execFileSync(process.execPath, NODE_ARGS.concat([path.join(SCRIPT_DIR, name)]), { stdio: "inherit" });
 }
 
 function findRepoDir() {
@@ -234,8 +226,7 @@ function tierOf(rank, total) {
   }
 
   function writeAnnouncements(previous, payload) {
-    const annPath = path.join(ROOT, "data", "announcements.js");
-    const old = readWindowVar(annPath, "window.HD_ANNOUNCEMENTS") || {};
+    const old = hexdb.loadAnnouncements() || {};
     const commit = latestDataCommit();
     const now = new Date().toISOString();
     const oldHeroes = new Map((previous && previous.heroes || []).map((h) => [String(h.i), heroLabel(h)]));
@@ -276,15 +267,8 @@ function tierOf(rank, total) {
     entries.unshift(entry);
 
     const balance = Array.isArray(old.balance) ? old.balance : [];
-    const out = { v: 1, generatedAt: now, entries, balance };
-    fs.mkdirSync(path.dirname(annPath), { recursive: true });
-    fs.writeFileSync(
-      annPath,
-      "/* 自动生成，请勿手改。更新公告；数据来源 aramhex-data（CC BY-NC 4.0） */\n" +
-        "window.HD_ANNOUNCEMENTS=" + JSON.stringify(out) + ";\n",
-      "utf8"
-    );
-    log("[公告] 已生成 data/announcements.js：" + entry.title);
+    hexdb.saveAnnouncements({ v: 1, generatedAt: now, entries, balance });
+    log("[公告] 已写入数据库：" + entry.title);
   }
 
   const coreMeta = patchMeta && patchMeta.components && patchMeta.components.core;
@@ -305,16 +289,9 @@ function tierOf(rank, total) {
     spells,
   };
 
-  const previousData = readWindowVar(OUT, "window.HD_DATA");
-  log("[4/4] 写入 data/data.js ...");
-  const json = JSON.stringify(payload);
-  fs.writeFileSync(
-    OUT,
-    "/* 自动生成，请勿手改。数据：aramhex-data（CC BY-NC 4.0）；快照 " +
-      (payload.updated || "?") + " */\n" +
-      "window.HD_DATA=" + json + ";\n",
-    "utf8"
-  );
+  const previousData = hexdb.loadCoreData();
+  log("[4/4] 写入 data/hexhelper.sqlite ...");
+  hexdb.saveCoreData(payload);
   try {
     writeAnnouncements(previousData, payload);
   } catch (e) {
@@ -322,7 +299,7 @@ function tierOf(rank, total) {
   }
   try {
     log("[公告] 抓取官方平衡改动 ...");
-    execFileSync(process.execPath, [path.join(SCRIPT_DIR, "fetch-balance-notes.js")], { stdio: "inherit" });
+    runScript("fetch-balance-notes.js");
   } catch (e) {
     log("[公告] 平衡改动抓取失败（不影响数据）：" + e.message);
   }
@@ -330,17 +307,17 @@ function tierOf(rank, total) {
   // 生成成功后删除解压目录（保留压缩包，3 天内再运行可复用）
   try { fs.rmSync(REPO, { recursive: true, force: true }); } catch (_) {}
 
-  const sizeMB = (fs.statSync(OUT).size / 1048576).toFixed(2);
+  const sizeMB = (fs.statSync(DB_PATH).size / 1048576).toFixed(2);
   log("");
   log("完成：版本 " + payload.patch + "，英雄 " + heroes.length + " 个，海克斯 " + Object.keys(augs).length + " 个");
   log("数据快照：" + (payload.updated || "未知") + "，样本对局：" + (payload.matches || "?"));
-  log("输出文件：" + OUT + "（" + sizeMB + " MB）");
+  log("数据库：" + DB_PATH + "（" + sizeMB + " MB）");
 
   // 顺便补齐图标（失败不影响数据）
   try {
     log("");
     log("[图标] 检查并更新英雄 / 海克斯图标 ...");
-    execFileSync(process.execPath, [path.join(SCRIPT_DIR, "fetch-icons.js")], { stdio: "inherit" });
+    runScript("fetch-icons.js");
   } catch (e) {
     log("[图标] 更新失败（不影响数据）：" + e.message);
   }
@@ -349,7 +326,7 @@ function tierOf(rank, total) {
   try {
     log("");
     log("[说明] 更新海克斯效果说明 ...");
-    execFileSync(process.execPath, [path.join(SCRIPT_DIR, "fetch-text.js")], { stdio: "inherit" });
+    runScript("fetch-text.js");
   } catch (e) {
     log("[说明] 更新失败（不影响数据）：" + e.message);
   }
@@ -358,7 +335,7 @@ function tierOf(rank, total) {
   try {
     log("");
     log("[技能] 更新英雄技能说明 ...");
-    execFileSync(process.execPath, [path.join(SCRIPT_DIR, "fetch-skills.js")], { stdio: "inherit" });
+    runScript("fetch-skills.js");
   } catch (e) {
     log("[技能] 更新失败（不影响数据）：" + e.message);
   }
@@ -367,7 +344,7 @@ function tierOf(rank, total) {
   try {
     log("");
     log("[流派] 更新出装流派 ...");
-    execFileSync(process.execPath, [path.join(SCRIPT_DIR, "fetch-builds.js")], { stdio: "inherit" });
+    runScript("fetch-builds.js");
   } catch (e) {
     log("[流派] 更新失败（不影响数据）：" + e.message);
   }
@@ -376,7 +353,7 @@ function tierOf(rank, total) {
   try {
     log("");
     log("[AramMeta] 更新提升列 ...");
-    execFileSync(process.execPath, [path.join(SCRIPT_DIR, "fetch-ameta.js")], { stdio: "inherit" });
+    runScript("fetch-ameta.js");
   } catch (e) {
     log("[AramMeta] 更新失败（不影响数据）：" + e.message);
   }
@@ -385,7 +362,7 @@ function tierOf(rank, total) {
   try {
     log("");
     log("[鞋子] 更新鞋子对比 ...");
-    execFileSync(process.execPath, [path.join(SCRIPT_DIR, "fetch-boots.js")], { stdio: "inherit" });
+    runScript("fetch-boots.js");
   } catch (e) {
     log("[鞋子] 更新失败（不影响数据）：" + e.message);
   }
@@ -394,19 +371,27 @@ function tierOf(rank, total) {
   try {
     log("");
     log("[命运] 更新命运之武器 ...");
-    execFileSync(process.execPath, [path.join(SCRIPT_DIR, "fetch-destiny.js")], { stdio: "inherit" });
+    runScript("fetch-destiny.js");
   } catch (e) {
     log("[命运] 更新失败（不影响数据）：" + e.message);
+  }
+
+  try {
+    log("");
+    log("[写库] 合并手动平衡改动 ...");
+    runScript("write-db.js");
+  } catch (e) {
+    fail("合并手动平衡改动失败：" + e.message);
   }
 
   // 数据自检（只提示，不阻断）
   try {
     log("");
     log("[自检] 检查数据完整性 ...");
-    execFileSync(process.execPath, [path.join(SCRIPT_DIR, "check-data.js")], { stdio: "inherit" });
+    runScript("check-data.js");
   } catch (e) {
     log("[自检] 运行失败：" + e.message);
   }
   log("");
-  log("刷新「HexHelper.html」即可看到新数据和更新公告。");
+  log("刷新浏览器中的 HexHelper 页面即可看到新数据和更新公告。");
 })();

@@ -9,11 +9,10 @@
 
 const fs = require("fs");
 const path = require("path");
+const hexdb = require("./db");
 
 const ROOT = path.join(__dirname, "..");
 const CACHE = path.join(ROOT, "_hd_update");
-const OUT = path.join(ROOT, "data", "destiny.js");
-const DATA_JS = path.join(ROOT, "data", "data.js");
 const URL = "https://arammeta.com/api/tier-list.json";
 const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) HaidouHelper/1.0";
 const log = (...a) => console.log(...a);
@@ -42,12 +41,6 @@ function applyItemOverrides(heroes, roles) {
   }
 }
 
-function readData() {
-  const txt = fs.readFileSync(DATA_JS, "utf8");
-  const i = txt.indexOf("window.HD_DATA=");
-  return JSON.parse(txt.slice(i + "window.HD_DATA=".length).replace(/;?\s*$/, ""));
-}
-
 async function get(url, retries = 2) {
   let last;
   for (let i = 0; i < retries; i++) {
@@ -67,7 +60,8 @@ async function get(url, retries = 2) {
 }
 
 (async function main() {
-  const data = readData();
+  const data = hexdb.loadCoreData();
+  if (!data) throw new Error("没有读到数据库里的英雄数据");
   const patch = data.patch || "unknown";
   const itemName = data.items || {};
   fs.mkdirSync(CACHE, { recursive: true });
@@ -152,13 +146,8 @@ async function get(url, retries = 2) {
 
   const payload = { patch, updated: new Date().toISOString(), source: "AramMeta", heroes, roles, heroRoles };
   applyItemOverrides(payload.heroes, payload.roles);
-  fs.writeFileSync(
-    OUT,
-    "/* Data: AramMeta (https://arammeta.com) · 命运之武器推荐 */\n" +
-      "window.HD_DESTINY=" + JSON.stringify(payload) + ";\n",
-    "utf8"
-  );
-  log("[命运] 完成：英雄 " + Object.keys(heroes).length + " → data/destiny.js（" + (fs.statSync(OUT).size / 1024).toFixed(0) + " KB）");
+  hexdb.saveDestiny(payload);
+  log("[命运] 完成：英雄 " + Object.keys(heroes).length + " → data/hexhelper.sqlite");
 })().catch((e) => {
   console.error("[命运] 失败（不影响数据更新）：" + (e && e.message));
   process.exit(0);

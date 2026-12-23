@@ -13,6 +13,7 @@
 
 const fs = require("fs");
 const path = require("path");
+const hexdb = require("./db");
 
 const ROOT = path.join(__dirname, "..");
 const ICONS = path.join(ROOT, "icons");
@@ -24,7 +25,6 @@ const SK_DIR = path.join(ICONS, "skills");
 const SLUG_FILE = path.join(ICONS, "augment-slugs.json");
 const SP_SPELLS = path.join(ICONS, "spells.json");
 const MANIFEST = path.join(ICONS, "manifest.json");
-const DATA_JS = path.join(ROOT, "data", "data.js");
 const ARAMGG_LIST = "https://aramgg.com/zh-CN/augments/";
 const HDB = "https://haidoubang.com";
 const CH_URL = (id) => "https://cdn.communitydragon.org/latest/champion/" + id + "/square";
@@ -65,15 +65,6 @@ async function get(url, retries = 3) {
 
 function readJsonSafe(file, fallback) {
   try { return JSON.parse(fs.readFileSync(file, "utf8")); } catch (_) { return fallback; }
-}
-
-function readDataJs() {
-  try {
-    const txt = fs.readFileSync(DATA_JS, "utf8").replace(/^[\s\S]*?window\.HD_DATA=/, "").replace(/;?\s*$/, "");
-    return JSON.parse(txt);
-  } catch (_) {
-    return null;
-  }
 }
 
 async function fetchSpellMap() {
@@ -187,7 +178,7 @@ async function fillFromHaidoubang(data) {
   fs.mkdirSync(SP_DIR, { recursive: true });
   fs.mkdirSync(SK_DIR, { recursive: true });
 
-  const data = readDataJs();
+  const data = hexdb.loadCoreData();
   const heroIds = data ? data.heroes.map((h) => Number(h.i)).filter((n) => Number.isFinite(n)) : [];
   const itemIds = data && data.items ? Object.keys(data.items).filter((id) => /^\d+$/.test(id)) : [];
 
@@ -196,7 +187,7 @@ async function fillFromHaidoubang(data) {
 
   log("[图标] 下载英雄头像（官方 CDN）...");
   if (!heroIds.length) {
-    log("  [!] 没有读到 data/data.js，先运行更新数据脚本。");
+    log("  [!] 没有读到数据库里的英雄数据，先运行更新数据脚本。");
   } else {
     await downloadMany(
       heroIds.map((id) => ({ url: CH_URL(id), file: path.join(CH_DIR, id + ".png") })),
@@ -260,7 +251,7 @@ async function fillFromHaidoubang(data) {
 
   log("[图标] 下载装备图标（腾讯官方资源）...");
   if (!itemIds.length) {
-    log("  [!] data/data.js 里还没有装备数据，先更新数据。");
+    log("  [!] 数据库里还没有装备数据，先更新数据。");
   } else {
     await downloadMany(
       itemIds.map((id) => ({ url: IT_URL(id), file: path.join(IT_DIR, id + ".png") })),

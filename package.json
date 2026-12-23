@@ -1,0 +1,13 @@
+{
+  "name": "hexhelper",
+  "private": true,
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "scripts": {
+    "start": "node --disable-warning=ExperimentalWarning server.js",
+    "update": "node --disable-warning=ExperimentalWarning scripts/update-data.js",
+    "check": "node --disable-warning=ExperimentalWarning scripts/check-data.js",
+    "write-db": "node --disable-warning=ExperimentalWarning scripts/write-db.js"
+  }
+}
