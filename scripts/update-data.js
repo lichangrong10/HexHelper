@@ -56,11 +56,26 @@ function isFresh(file) {
   }
 }
 
+function archiveOk(file) {
+  try {
+    if (!fs.existsSync(file) || fs.statSync(file).size < 1024 * 1024) return false;
+    const args = IS_WIN ? ["-tf", file] : ["-t", file];
+    execFileSync(UNZIP, args, { stdio: "ignore" });
+    return true;
+  } catch (_) {
+    return false;
+  }
+}
+
 function download() {
   fs.mkdirSync(CACHE, { recursive: true });
-  if (fs.existsSync(ZIP) && isFresh(ZIP)) {
+  if (fs.existsSync(ZIP) && isFresh(ZIP) && archiveOk(ZIP)) {
     log("[1/4] 使用 3 天内的本地压缩包（如需强制更新，删掉 _hd_update\\aramhex-data.zip 再运行）");
     return;
+  }
+  if (fs.existsSync(ZIP)) {
+    log("[1/4] 本地压缩包过期或不完整，重新下载 ...");
+    fs.rmSync(ZIP, { force: true });
   }
   log("[1/4] 正在下载数据仓库（约 22MB，网络慢的话要等 1~3 分钟）...");
   try {
@@ -71,8 +86,8 @@ function download() {
   } catch (e) {
     fail("下载失败。请检查网络后重试；如果 GitHub 一直连不上，可以每周从 aramhex.com 手动下载数据仓库压缩包放到 _hd_update 目录再运行。");
   }
-  if (!fs.existsSync(ZIP) || fs.statSync(ZIP).size < 1024 * 1024) {
-    fail("下载到的文件不完整。");
+  if (!archiveOk(ZIP)) {
+    fail("下载到的压缩包不完整或已损坏，请重试。");
   }
 }
 
@@ -84,7 +99,7 @@ function extract() {
     if (IS_WIN) execFileSync(UNZIP, ["-xf", ZIP, "-C", REPO], { stdio: "ignore" });
     else execFileSync(UNZIP, ["-q", "-o", ZIP, "-d", REPO], { stdio: "ignore" });
   } catch (e) {
-    fail("解压失败（Windows 需要 tar.exe，Linux/macOS 需要 unzip）。");
+    fail("解压失败（Windows 需要 tar.exe，Linux/macOS 需要 unzip）；如果缓存压缩包不完整，删掉 _hd_update\\aramhex-data.zip 后重试。");
   }
   const dir = findRepoDir();
   if (!dir) fail("解压后找不到 latest.json，压缩包可能已损坏。");
