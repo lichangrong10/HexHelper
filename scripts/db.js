@@ -107,7 +107,7 @@ function saveCoreData(payload) {
     db.exec("DELETE FROM heroes");
     const putHero = db.prepare("INSERT INTO heroes(id, rank, payload) VALUES (?, ?, ?)");
     const putGuide = db.prepare(
-      "INSERT OR IGNORE INTO hero_guide(hero_id, builds, skill_order, boots, ameta, skills, destiny) VALUES (?, '[]', NULL, NULL, NULL, NULL, NULL)"
+      "INSERT OR IGNORE INTO hero_guide(hero_id, builds, skill_order, boots, ameta, skills) VALUES (?, '[]', NULL, NULL, NULL, NULL)"
     );
     for (const hero of heroes) {
       const id = String(hero.i);
@@ -134,7 +134,7 @@ function saveAnnouncements(announcements) {
 }
 
 function saveGuideMap(column, values, stringify) {
-  const allowed = { builds: true, skill_order: true, boots: true, ameta: true, skills: true, destiny: true };
+  const allowed = { builds: true, skill_order: true, boots: true, ameta: true, skills: true };
   if (!allowed[column]) throw new Error("未知字段 " + column);
   withDb(false, (db) => {
     const rows = db.prepare("SELECT hero_id FROM hero_guide").all();
@@ -178,9 +178,8 @@ function saveBoots(payload) {
   saveGuideMap("boots", (payload && payload.heroes) || {}, true);
 }
 
-function saveDestiny(payload) {
-  withDb(false, (db) => kvSet(db, "destiny", payload || null));
-  saveGuideMap("destiny", (payload && payload.heroes) || {}, true);
+function saveHeroRoles(payload) {
+  withDb(false, (db) => kvSet(db, "hero_roles", payload || null));
 }
 
 function saveAugText(map) {
@@ -201,7 +200,7 @@ module.exports = {
   saveBuilds,
   saveAmeta,
   saveBoots,
-  saveDestiny,
+  saveHeroRoles,
   saveAugText,
   saveSkills,
 };

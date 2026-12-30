@@ -81,7 +81,6 @@ function handleApi(req, res, url) {
         boots: guide.boots ? JSON.parse(guide.boots) : null,
         ameta: guide.ameta ? JSON.parse(guide.ameta) : null,
         skills: guide.skills ? JSON.parse(guide.skills) : null,
-        destiny: guide.destiny ? JSON.parse(guide.destiny) : null,
       });
     }
     if (url.pathname === "/api/augments") {
@@ -94,8 +93,8 @@ function handleApi(req, res, url) {
     if (url.pathname === "/api/announcements") {
       return sendJson(res, 200, kv(db, "announcements") || { entries: [], balance: [] });
     }
-    if (url.pathname === "/api/destiny") {
-      return sendJson(res, 200, kv(db, "destiny"));
+    if (url.pathname === "/api/hero-roles") {
+      return sendJson(res, 200, kv(db, "hero_roles"));
     }
     sendJson(res, 404, { error: "没有这个接口" });
   } catch (e) {

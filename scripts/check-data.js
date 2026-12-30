@@ -67,7 +67,7 @@ function loadFromDb() {
       skill,
       ameta: ametaMeta ? Object.assign({}, ametaMeta, { heroes: ametaHeroes }) : null,
       bootsData: bootsMeta ? Object.assign({}, bootsMeta, { heroes: bootsHeroes }) : null,
-      destinyData: kv("destiny"),
+      heroRolesData: kv("hero_roles"),
       announcements: kv("announcements"),
       augText: kv("aug_text"),
       heroSkills,
@@ -89,14 +89,14 @@ try {
   const skill = loaded.skill;
   const ameta = loaded.ameta;
   const bootsData = loaded.bootsData;
-  const destinyData = loaded.destinyData;
+  const heroRolesData = loaded.heroRolesData;
   const announcements = loaded.announcements;
   const augText = loaded.augText;
   const heroSkills = loaded.heroSkills;
 
   if (!ameta) warn("数据库里没有 AramMeta 提升数据，提升列会为空");
   if (!bootsData) warn("数据库里没有鞋子对比，鞋子会回退到单双");
-  if (!destinyData) warn("数据库里没有命运之武器，对应栏目会隐藏");
+  if (!heroRolesData) warn("数据库里没有英雄定位数据，首页定位筛选会缺少英雄");
   if (!announcements) warn("数据库里没有更新公告，公告页会为空");
   if (!augText || !Object.keys(augText).length) warn("数据库里没有海克斯说明，浮层会为空");
   if (!heroSkills || !Object.keys(heroSkills).length) warn("数据库里没有技能说明，技能介绍会缺少说明");
@@ -175,12 +175,13 @@ try {
     if (bootHeroes < heroIds.length * 0.9) warn("鞋子对比英雄覆盖不足");
   }
 
-  if (destinyData) {
-    const destHeroes = Object.keys(destinyData.heroes || {}).length;
-    const destRoles = Object.keys(destinyData.roles || {}).length;
-    log("[自检] 命运之武器英雄 " + destHeroes + " 个，定位 " + destRoles + " 组");
-    if (destHeroes < heroIds.length * 0.9) warn("命运之武器英雄覆盖不足");
-    if (destRoles < 5) warn("命运之武器定位覆盖不足");
+  if (heroRolesData) {
+    const heroRoles = heroRolesData.heroRoles || {};
+    const roleHeroes = Object.keys(heroRoles).length;
+    const roleTags = new Set(Object.values(heroRoles).flat().filter(Boolean));
+    log("[自检] 英雄定位 " + roleHeroes + " 个，标签 " + [...roleTags].join("/"));
+    if (roleHeroes < heroIds.length * 0.9) warn("英雄定位覆盖不足");
+    if (roleTags.size < 6) warn("英雄定位标签覆盖不足");
   }
 
   if (announcements) {

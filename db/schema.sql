@@ -17,6 +17,5 @@ CREATE TABLE IF NOT EXISTS hero_guide (
   skill_order TEXT,
   boots TEXT,
   ameta TEXT,
-  skills TEXT,
-  destiny TEXT
+  skills TEXT
 );

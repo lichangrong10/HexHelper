@@ -367,13 +367,13 @@ function tierOf(rank, total) {
     log("[鞋子] 更新失败（不影响数据）：" + e.message);
   }
 
-  // 命运之武器推荐（AramMeta，失败不影响数据）
+  // 英雄定位标签（AramMeta，失败不影响数据）
   try {
     log("");
-    log("[命运] 更新命运之武器 ...");
-    runScript("fetch-destiny.js");
+    log("[定位] 更新英雄定位 ...");
+    runScript("fetch-hero-roles.js");
   } catch (e) {
-    log("[命运] 更新失败（不影响数据）：" + e.message);
+    log("[定位] 更新失败（不影响数据）：" + e.message);
   }
 
   try {

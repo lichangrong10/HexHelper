@@ -5,7 +5,7 @@
 ## 数据
 
 - **aramhex-data**：数据库里的基础英雄/海克斯统计整理自 [czgreat/aramhex-data](https://github.com/czgreat/aramhex-data)，原项目采用 **CC BY-NC 4.0**（署名—非商业性使用 4.0 国际）。本仓库在其基础上做了字段整理、聚合和展示层加工；原始数据版权归原作者，使用请遵守非商业条款并保留署名。
-- **AramMeta**：数据库里的海克斯提升、鞋子对比、命运之武器/定位汇总来自 [AramMeta](https://arammeta.com/?ref=haidou-helper) 的公开聚合结果。页面和 README 均标注 `Data: AramMeta`；不转载原始明细表，仅展示聚合后的参考值。具体使用限制以 AramMeta 站点条款为准。
+- **AramMeta**：数据库里的海克斯提升、鞋子对比、英雄定位标签来自 [AramMeta](https://arammeta.com/?ref=haidou-helper) 的公开聚合结果。页面和 README 均标注 `Data: AramMeta`；不转载原始明细表，仅展示聚合后的参考值。具体使用限制以 AramMeta 站点条款为准。
 - **海斗一图流**：数据库里的出装流派、出门装、技能加点等整理自 [haidou.zhishitft.cn](https://haidou.zhishitft.cn) 的公开页面。
 - **海克斯说明**：数据库里的游戏内海克斯效果说明整理自 aramgg 公开海克斯列表页；其中「重型 / 力量 / 鞭挞 / 厄运」4 条在 aramgg 缺少说明，补充自 [ARAMKit](https://aramkit.cn) 的公开海克斯页面。版权归 Riot Games。
 - **平衡改动**：数据库公告里的自动平衡条目解析自 [LoL Wiki](https://wiki.leagueoflegends.com/en-us/ARAM:_Mayhem) 的补丁页 `ARAM: Mayhem` 段落；只截取数值改动并附来源链接，具体以官方公告为准。
@@ -19,9 +19,8 @@
 - 这些素材的版权归 Riot Games, Inc. 所有；本仓库仅用于非商业的粉丝工具展示，不主张对素材的所有权。
 - 如果 Riot Games 或权利人要求，仓库所有者会删除相关素材或内容。
 
-## 文本与乐队信息
+## 文本信息
 
-- 乐队列表与效果整理自 [League of Legends Wiki](https://wiki.leagueoflegends.com/en-us/ARAM:_Mayhem#Headliners)，按其许可与署名要求使用；本仓库只做中文摘要。
 - 中文名参考了公开攻略和社区资料；如与官方译名不一致，以官方为准。
 
 ## 字体与开源库

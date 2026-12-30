@@ -114,9 +114,9 @@
   .home-hero img{width:36px;height:36px;border-radius:8px;object-fit:cover;flex:none;background:var(--bg)}
   .home-hero .hn{font-size:12.5px;font-weight:550;max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .home-hero .hw{font-size:10.5px;color:var(--mut2);font-variant-numeric:tabular-nums}
-  .destiny-side{min-width:0;display:flex;flex-direction:column;gap:12px;position:sticky;top:74px;align-self:start;max-height:calc(100vh - 84px);overflow-y:auto;overscroll-behavior:contain}
-  .side,.destiny-side{scrollbar-width:none;-ms-overflow-style:none}
-  .side::-webkit-scrollbar,.destiny-side::-webkit-scrollbar{width:0;height:0;display:none}
+  .rail-side{min-width:0;display:flex;flex-direction:column;gap:12px;position:sticky;top:74px;align-self:start;max-height:calc(100vh - 84px);overflow-y:auto;overscroll-behavior:contain}
+  .side,.rail-side{scrollbar-width:none;-ms-overflow-style:none}
+  .side::-webkit-scrollbar,.rail-side::-webkit-scrollbar{width:0;height:0;display:none}
   .rail-panel{padding:0;gap:0;overflow:hidden;flex:0 0 auto;transition:height .28s cubic-bezier(.22,1,.36,1)}
   .rail-panel summary{list-style:none;cursor:pointer;padding:9px 12px;min-height:38px;display:flex;align-items:center;gap:8px;line-height:1.2}
   .rail-panel summary::-webkit-details-marker{display:none}
@@ -126,24 +126,7 @@
   .rail-title{font-size:15.5px;font-weight:600;color:var(--fg);line-height:1.2;transform:translateY(2px)}
   .rail-sub{font-size:11.5px;color:var(--mut2);margin-left:auto;font-weight:400;line-height:1.2;transform:translateY(2px)}
   .rail-body{padding:10px 12px 12px}
-  .rail-meta{display:flex;justify-content:flex-end;margin-bottom:3px}
-  .rail-body .ameta-link{font-size:11px}
-  .role-block{padding:7px 0;border-top:1px solid rgba(255,255,255,.12)}
-  .role-block:first-child{border-top:0;padding-top:2px}
-  .role-head{display:flex;justify-content:space-between;align-items:baseline;font-size:12px;color:var(--mut);margin-bottom:3px}
-  .role-head b{font-size:11px;font-weight:500;color:var(--mut2)}
-  .role-row{display:flex;align-items:center;gap:7px;padding:2px 0;font-size:13px}
-  .role-row img{width:26px;height:26px;border-radius:5px;border:1px solid var(--line);object-fit:cover;flex:none}
-  .role-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--fg2)}
-  .role-count{font-size:11px;color:var(--mut2);flex:none}
-  .role-lift{font-size:11.5px;font-weight:600;flex:none;font-variant-numeric:tabular-nums}
   .dc-note{font-size:11px;color:var(--mut2);line-height:1.5;border-top:1px solid rgba(255,255,255,.08);padding-top:8px}
-  .band-block{padding:9px 0;border-top:1px solid rgba(255,255,255,.12)}
-  .band-block:first-child{border-top:0;padding-top:0}
-  .band-name{font-size:14px;font-weight:600;color:#f5d76e}
-  .band-title{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;min-width:0}
-  .band-zh{font-style:normal;font-size:14px;font-weight:600;color:#f5d76e}
-  .band-line{font-size:12.5px;line-height:1.55;color:var(--mut);margin-top:3px}
   .special-block{padding:8px 0;border-top:1px solid rgba(255,255,255,.12)}
   .special-block:first-child{border-top:0;padding-top:0}
   .special-aug{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--mut)}
@@ -505,7 +488,7 @@
   @media (max-width:1100px){
     .wrap{grid-template-columns:1fr}
     .side{max-width:340px}
-    .destiny-side{grid-column:1 / -1;position:static;max-height:none;order:3}
+    .rail-side{grid-column:1 / -1;position:static;max-height:none;order:3}
   }
 
   @media (max-width:1320px){
@@ -722,20 +705,12 @@
     </details>
   </section>
 
-  <aside class="destiny-side" id="destinySide" hidden>
+  <aside class="rail-side" id="railSide">
     <details class="hcard rail-panel quick-panel" open>
       <summary><span class="rail-title">技能介绍</span><span class="rail-sub" id="quickSub">技能</span></summary>
       <div class="rail-body">
         <div id="quickStart"></div>
         <div class="dc-note">技能说明来自 Data Dragon。</div>
-      </div>
-    </details>
-    <details class="hcard rail-panel">
-      <summary><span class="rail-title">命运之武器</span><span class="rail-sub">按定位</span></summary>
-      <div class="rail-body">
-        <div class="rail-meta"><a class="ameta-link" href="https://arammeta.com/zh-cn/?ref=haidou-helper" target="_blank" rel="noopener">Data: AramMeta</a></div>
-        <div id="roleStats"></div>
-        <div class="dc-note">英雄可能同时属于多个定位，会重复计入；lift 为相对英雄基准的提升。</div>
       </div>
     </details>
     <details class="hcard rail-panel">
@@ -745,20 +720,12 @@
         <div class="dc-note">仅通过海克斯任务获得，商店买不到。</div>
       </div>
     </details>
-    <details class="hcard rail-panel">
-      <summary><span class="rail-title">乐队效果</span><span class="rail-sub">13 个</span></summary>
-      <div class="rail-body">
-        <div class="rail-meta"><a class="ameta-link" href="https://wiki.leagueoflegends.com/en-us/ARAM:_Mayhem#Headliners" target="_blank" rel="noopener">LoL Wiki</a></div>
-        <div id="bandList"></div>
-        <div class="dc-note">回合开始时随机抽取；效果持续整局。</div>
-      </div>
-    </details>
   </aside>
 </main>
 
 <footer class="foot" id="foot">
   <div class="foot-line">非官方、非商业粉丝项目，与 Riot Games、腾讯无关，未获官方认可或授权。</div>
-  <div class="foot-line">数据来源：<a href="https://github.com/czgreat/aramhex-data" target="_blank" rel="noopener">aramhex-data</a>（CC BY-NC 4.0）· <a href="https://arammeta.com/?ref=haidou-helper" target="_blank" rel="noopener">AramMeta</a>（提升 / 鞋子 / 命运）· <a href="https://haidou.zhishitft.cn" target="_blank" rel="noopener">海斗一图流</a>（出装）；图标来自 CommunityDragon / Data Dragon / 游戏资源，版权归 Riot Games。</div>
+  <div class="foot-line">数据来源：<a href="https://github.com/czgreat/aramhex-data" target="_blank" rel="noopener">aramhex-data</a>（CC BY-NC 4.0）· <a href="https://arammeta.com/?ref=haidou-helper" target="_blank" rel="noopener">AramMeta</a>（提升 / 鞋子 / 定位）· <a href="https://haidou.zhishitft.cn" target="_blank" rel="noopener">海斗一图流</a>（出装）；图标来自 CommunityDragon / Data Dragon / 游戏资源，版权归 Riot Games。</div>
   <div class="foot-line">仅供个人非商业参考，不保证数据准确；请勿商用或二次分发受版权保护的素材与数据。详见 <a href="THIRD_PARTY_NOTICES.md">第三方说明</a>。</div>
   <div class="foot-meta" id="footMeta"></div>
 </footer>
@@ -1011,7 +978,7 @@ function currentBuild(hero){
 }
 let AMETA = { heroes: {} };
 let BOOTS = { heroes: {} };
-let DESTINY = null;
+let HERO_ROLES = {};
 let SKILLS = {};
 let SKILL_ORDER = {};
 let AUG_TEXT = {};
@@ -1141,16 +1108,16 @@ async function ensureHeroLoaded(id){
 }
 
 async function loadBootstrap(){
-  const [meta, heroesPayload, augPayload, destiny, announcements] = await Promise.all([
+  const [meta, heroesPayload, augPayload, heroRolesPayload, announcements] = await Promise.all([
     fetchJson("/api/meta"),
     fetchJson("/api/heroes"),
     fetchJson("/api/augments"),
-    fetchJson("/api/destiny"),
+    fetchJson("/api/hero-roles"),
     fetchJson("/api/announcements"),
   ]);
   RAW_AUGS = (augPayload && augPayload.augs) || meta.augs || {};
   AUG_TEXT = (augPayload && augPayload.texts) || {};
-  DESTINY = destiny || null;
+  HERO_ROLES = (heroRolesPayload && heroRolesPayload.heroRoles) || {};
   ANNOUNCEMENTS = announcements || { entries: [], balance: [] };
   const raw = {
     patch: meta.patch, updated: meta.updated, generatedAt: meta.generatedAt, coreAsOf: meta.coreAsOf,
@@ -1397,30 +1364,6 @@ function renderExtras(hero){
   }
 }
 
-const BANDS = [
-  { slug: "bit-rush", name: "Bit Rush", zh: "比特狂飙", eff: "击杀有概率获得 Token，最多 4 枚；阵亡且满 4 枚时，召唤师技能变为复活，复活后获得 125% 移速。" },
-  { slug: "cafe-cuties", name: "Cafe Cuties", zh: "咖啡甜心", eff: "治疗神坛变成茶杯：治疗量提升到 42% 已损生命，命中光束获得 25% 移速；双方基地各加一座神坛。" },
-  { slug: "command-line", name: "Command Line", zh: "命令行", eff: "海克斯只出白银/黄金；重随变成「黑入重随」，可把选项提升一档（银→金，金→棱彩）。" },
-  { slug: "debonair-zed", name: "Debonair Zed", zh: "执事乐队", eff: "每个海克斯选项额外给金币（200/350/500/700）和帽子。" },
-  { slug: "heartsteel", name: "HEARTSTEEL", zh: "心之钢", eff: "海克斯卡带成员贴纸，选中额外奖励：Aphelios 属性锻造器、Ezreal 双攻、Kayn 全能吸血、K'Sante +1 等级上限、Sett 生命、Yone 攻速/急速。" },
-  { slug: "kda", name: "K/DA", zh: "K/DA", eff: "每 12 秒掉落成员照片，集齐 4 张后下次阵亡获得额外一次海克斯选择。" },
-  { slug: "la-ilusion", name: "La Ilusión", zh: "彼岸灵花", eff: "友军阵亡掉蜡烛；拾取给自己 +250（+35% 最大生命）护盾，附近友军 +150（+15% 最大生命），4 秒衰减。" },
-  { slug: "maestro", name: "Maestro", zh: "音乐大师", eff: "海克斯选择从 3 个变成 4 个。" },
-  { slug: "pentakill", name: "Pentakill", zh: "五杀摇滚", eff: "开局和 18 级各一次技能升级：Q/W/E/R 获得 +20 技能急速、+10% 伤害/治疗/护盾。" },
-  { slug: "space-groove", name: "Space Groove", zh: "太空律动", eff: "中路舞池跳舞充能灯球；爆炸后全队每人每 0.5 秒 +100 金币，最多 +1000，不跳也能拿。" },
-  { slug: "bee-band", name: "The Bee Band", zh: "小蜜蜂", eff: "蜜蜂横穿：蜇到造成最大生命真伤；蜂蜜回血并给金币。" },
-  { slug: "true-damage", name: "True Damage", zh: "真实伤害", eff: "击杀/推塔掉属性锻造器，双方可捡；棱彩锻造器每队每局限 1 次。" },
-  { slug: "superfans", name: "Superfans", zh: "超级粉丝", eff: "等级上限提高到 21；到 21 级后下次阵亡多一次海克斯选择。" },
-];
-function renderBands(){
-  const box = $("#bandList");
-  if (!box) return;
-  box.innerHTML = BANDS.map((b) =>
-    '<div class="band-block"><div class="band-title"><span class="band-name">' + b.name + '</span><em class="band-zh">' + b.zh + '</em></div>' +
-    '<div class="band-line">' + b.eff + '</div></div>'
-  ).join("");
-}
-
 const SPECIAL_ITEMS = [
   { id: "994403", name: "金铲铲", aug: "1154", augName: "海牛阿福的勇士", req: [], cond: "参与击杀达到要求" },
   { id: "228002", name: "沃格勒特的巫师帽", aug: "1156", augName: "沃格勒特的巫师帽", req: ["3089", "3157"], cond: "" },
@@ -1553,22 +1496,6 @@ function initSegSliders(){
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(syncSegThumbs);
 }
 
-function renderRoleStats(){
-  const box = $("#roleStats");
-  const sec = $("#destinySide");
-  const roles = (DESTINY && DESTINY.roles) ? DESTINY.roles : null;
-  if (!roles){ sec.hidden = true; return; }
-  const order = ["Warrior", "Mage", "Marksman", "Tank", "Support"];
-  const signed = (v) => (v >= 0 ? "+" : "") + v.toFixed(1);
-  box.innerHTML = order.filter((t) => roles[t]).map((tag) => {
-    const r = roles[tag];
-    return '<div class="role-block"><div class="role-head"><span>' + r.label + '</span><b>' + r.heroes + ' 位</b></div>' +
-      r.items.map((it) => '<div class="role-row" title="Data: AramMeta · ' + it.count + ' 位英雄主选 · 平均提升 ' + signed(it.avgLift) + '"><img src="icons/items/' + it.id + '.png" alt="" onerror="this.style.display=\'none\'"><span class="role-name">' + it.name + '</span><span class="role-count">' + it.count + ' 人</span><b class="role-lift ' + (it.avgLift >= 0 ? "pos" : "neg") + '">' + signed(it.avgLift) + '</b></div>').join("") +
-      '</div>';
-  }).join("");
-  sec.hidden = false;
-}
-
 const HOME_ROLES = [
   { key: "all", label: "全部" },
   { key: "Fighter", label: "战士" },
@@ -1596,7 +1523,7 @@ function heroTier(hero){
 
 function heroHasRole(hero, role){
   if (role === "all") return true;
-  const tags = (DESTINY && DESTINY.heroRoles) ? DESTINY.heroRoles[String(hero.id)] : null;
+  const tags = HERO_ROLES[String(hero.id)] || null;
   return Array.isArray(tags) && tags.includes(role);
 }
 
@@ -1855,7 +1782,6 @@ function render(){
   $("#scopeHint").hidden = !sc.rows;
 
   renderSearch();
-  renderRoleStats();
   scheduleSave();
 }
 
@@ -2098,7 +2024,6 @@ window.addEventListener("hashchange", async () => {
   }
   initSegSliders();
   initRailAccordion();
-  renderBands();
   renderSpecialItems();
   renderRecentHeroes();
   render();
